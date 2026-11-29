@@ -11,9 +11,11 @@ try {
 } catch (error) {
     console.error("Error connecting to database:", error);
 }
+const PORT = process.env.PORT || 3000;
+
 if (!process.env.VERCEL) {
-  server.listen(3000, () => {
-    console.log("server is running on port 3000");
+  server.listen(PORT, () => {
+    console.log(`server is running on port ${PORT}`);
   });
 }
 
