@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { base_url } from "../utils/constants.js";
-import { createConnection } from "../utils/socketClient.js";
+import { getSocket } from "../utils/socketClient.js";
 import { Images, Smile, Camera } from "lucide-react";
 import AboutSection from "./AboutSection.jsx";
   import { useDispatch } from "react-redux";
@@ -75,7 +75,7 @@ const ChatSection = () => {
   useEffect(() => {
     if (!sender?._id || !receiver?._id) return;
 
-    const chatSocket = createConnection();
+    const chatSocket = getSocket();
     socketRef.current = chatSocket;
 
     const joinRoom = () => {
@@ -134,7 +134,7 @@ const ChatSection = () => {
 
     return () => {
       chatSocket.off("receiveMessage", handleReceiveMessage);
-      chatSocket.disconnect();
+      chatSocket.off("connect", joinRoom);
       socketRef.current = null;
     };
   }, [sender?._id, receiver?._id]);

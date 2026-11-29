@@ -16,6 +16,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { removeUser } from "../utils/userSlice.js";
 import { clearFeed } from "../utils/feedSlice.js";
 import { base_url } from "../utils/constants.js";
+import { stopPresence } from "../utils/socketClient.js";
 import axios from "axios";
 
 const SideBar = () => {
@@ -44,11 +45,14 @@ const SideBar = () => {
   const handleLogOut = async () => {
     try {
       await axios.post(`${base_url}/logout`, {}, { withCredentials: true });
+    } catch (err) {
+      console.log(err);
+    } finally {
+      localStorage.removeItem("token");
+      stopPresence();
       dispatch(removeUser());
       dispatch(clearFeed());
       navigate("/login");
-    } catch (err) {
-      console.log(err);
     }
   };
 

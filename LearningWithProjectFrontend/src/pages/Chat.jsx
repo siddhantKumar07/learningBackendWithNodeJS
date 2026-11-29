@@ -1,16 +1,24 @@
 import React, { useEffect } from "react";
 import axios from "axios";
 import { Outlet, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { MessageCircle } from "lucide-react";
 import Navbar from "../components/Navbar.jsx";
 import Chatlist from "../components/Chatlist.jsx";
 import { addUser, removeUser } from "../utils/userSlice.js";
 import { base_url } from "../utils/constants.js";
+import { startPresence } from "../utils/socketClient.js";
 
 const Chat = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const user = useSelector((store) => store.user);
+
+  useEffect(() => {
+    if (user?._id) {
+      startPresence(user._id);
+    }
+  }, [user?._id]);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -20,6 +28,9 @@ const Chat = () => {
         });
 
         dispatch(addUser(response.data.user));
+        if (response.data.user?._id) {
+          startPresence(response.data.user._id);
+        }
       } catch (error) {
         dispatch(removeUser());
         navigate("/login", { replace: true });

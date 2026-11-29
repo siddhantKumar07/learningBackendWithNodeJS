@@ -25,8 +25,9 @@ import {
   updateUserConnectionStatus,
 } from "../utils/allUsersSlice.js";
 import {
-  createConnection,
+  getSocket,
   startPresence,
+  stopPresence,
 } from "../utils/socketClient.js";
 import { addUnreadMessage } from "../utils/unreadMessageSlice.js";
 import { updateChatPreview } from "../utils/chatPreviewSlice.js";
@@ -134,7 +135,7 @@ const Navbar = () => {
 
     startPresence(String(loggedInData._id));
 
-    const notificationSocket = createConnection();
+    const notificationSocket = getSocket();
 
     notificationSocket.emit(
       "registerPresence",
@@ -248,7 +249,6 @@ const Navbar = () => {
       notificationSocket.off("project:requestAccepted", handleProjectRequestAccepted);
       notificationSocket.off("project:requestRejected", handleProjectRequestRejected);
       notificationSocket.off("workspace:newMessage", handleWorkspaceMessage);
-      notificationSocket.disconnect();
     };
   }, [loggedInData?._id, dispatch, navigate]);
 
@@ -262,6 +262,8 @@ const Navbar = () => {
     } catch (error) {
       console.error(error);
     } finally {
+      localStorage.removeItem("token");
+      stopPresence();
       dispatch(removeUser());
       dispatch(clearFeed());
       dispatch(clearAllUsers());

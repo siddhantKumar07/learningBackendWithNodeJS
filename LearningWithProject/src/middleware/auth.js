@@ -2,15 +2,24 @@ const jwt = require("jsonwebtoken");
 const userModel = require("../model/user");
 require("dotenv").config();
 
+const JWT_SECRET = process.env.JWT_SECRET || "siddhantRandomSecretKey";
+
 const userAuth = async (req, res, next) => {
   try {
-    const { token } = req.cookies;
+    const authHeader = req.headers.authorization;
+    const headerToken =
+      authHeader && authHeader.startsWith("Bearer ")
+        ? authHeader.slice(7)
+        : null;
+
+    const token =
+      req.cookies?.token || headerToken || req.headers["x-access-token"];
 
     if (!token) {
       return res.status(401).json({ message: "unauthorized access" });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, JWT_SECRET);
 
     if (!decoded?.id) {
       return res.status(401).json({ message: "unauthorized access" });

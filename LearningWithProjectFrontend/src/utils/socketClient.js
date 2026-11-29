@@ -1,71 +1,81 @@
 import { io } from "socket.io-client";
 import { base_url } from "./constants.js";
 
-let presenceSocket = null;
+let socketInstance = null;
 let onlineUsers = [];
 const listeners = new Set();
-
-export const createConnection = () =>
-  io(base_url, {
-    withCredentials: true,
-    transports: ["polling", "websocket"],
-    reconnection: true,
-    reconnectionAttempts: Infinity,
-    reconnectionDelay: 1000,
-  });
+let registeredUserId = null;
 
 export const getSocket = () => {
-  if (!presenceSocket) {
-    presenceSocket = createConnection();
+  if (!socketInstance) {
+    socketInstance = io(base_url, {
+      withCredentials: true,
+      transports: ["polling", "websocket"],
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 1000,
+      autoConnect: true,
+      auth: {
+        token: localStorage.getItem("token") || "",
+      },
+    });
 
-    presenceSocket.on("presence:update", (userIds) => {
+    socketInstance.on("connect", () => {
+      console.log("Socket connected successfully:", socketInstance.id);
+      if (registeredUserId) {
+        socketInstance.emit("registerPresence", String(registeredUserId));
+      }
+    });
+
+    socketInstance.on("presence:update", (userIds) => {
       onlineUsers = (userIds || []).map(String);
-
       listeners.forEach((listener) => {
-        listener(onlineUsers);
+        try {
+          listener(onlineUsers);
+        } catch (e) {
+          console.error("Presence listener error:", e);
+        }
       });
     });
 
-    presenceSocket.on("connect", () => {
-      console.log("Socket connected successfully:", presenceSocket.id);
-    });
-
-    presenceSocket.on("disconnect", (reason) => {
+    socketInstance.on("disconnect", (reason) => {
       console.log("Socket disconnected:", reason);
     });
 
-    presenceSocket.on("connect_error", (err) => {
+    socketInstance.on("connect_error", (err) => {
       console.warn("Socket connection error:", err.message);
     });
   }
-  return presenceSocket;
+  return socketInstance;
 };
+
+export const createConnection = () => getSocket();
 
 export const startPresence = (userId) => {
   if (!userId) return;
-
+  registeredUserId = String(userId);
   const socket = getSocket();
-  const register = () => {
-    socket.emit("registerPresence", String(userId));
-  };
-
   if (socket.connected) {
-    register();
-  } else {
-    socket.on("connect", register);
+    socket.emit("registerPresence", registeredUserId);
   }
 };
 
 export const subscribeToPresence = (listener) => {
+  getSocket();
   listeners.add(listener);
   listener(onlineUsers);
 
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 };
 
 export const stopPresence = () => {
-  presenceSocket?.disconnect();
-  presenceSocket = null;
+  if (socketInstance) {
+    socketInstance.disconnect();
+    socketInstance = null;
+  }
+  registeredUserId = null;
   onlineUsers = [];
   listeners.clear();
 };

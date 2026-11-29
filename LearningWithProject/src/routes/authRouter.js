@@ -9,11 +9,16 @@ const { userAuth,signupAuth} = require("../middleware/auth");
 const isProduction =
   process.env.NODE_ENV === "production" ||
   process.env.VERCEL === "1" ||
+  Boolean(process.env.RENDER) ||
   process.env.VERCEL_ENV === "production";
 
 const getCookieOptions = (req) => {
-  const isSecure =
-    isProduction || req.secure || req.headers["x-forwarded-proto"] === "https";
+  const isSecure = Boolean(
+    isProduction ||
+      req.secure ||
+      req.headers["x-forwarded-proto"] === "https" ||
+      (req.headers.origin && req.headers.origin.startsWith("https://"))
+  );
   return {
     expires: new Date(Date.now() + 24 * 60 * 60 * 1000),
     httpOnly: true,
@@ -23,36 +28,36 @@ const getCookieOptions = (req) => {
 };
 
 // for login api we will use json web token to send the user id to the client side in the form of token so that the client can use it to access the protected routes. it generates a token using the user id and the secret key which is stored in the environment variable. the token is then sent to the client side in the form of cookie so that the client can use it to access the protected routes.
-authRouter.post("/login",async (req,res)=>{
-  try{
-const {emailId ,password} = req.body;
-const user = await userModel.findOne({emailId:emailId});
-if(!user){
- return res.status(401).json({
-    message:"invalid Credentials"
-  })
-}
+authRouter.post("/login", async (req, res) => {
+  try {
+    const { emailId, password } = req.body;
+    const user = await userModel.findOne({ emailId: emailId });
+    if (!user) {
+      return res.status(401).json({
+        message: "invalid Credentials",
+      });
+    }
 
-const isMatch = await bcrpt.compare(password,user.password);
-if(!isMatch){
-  return res.status(401).json({
-    message:"Invalid Credentials"
-  })
-}
-else{
-  const token = user.getJWT();
-  res.cookie("token", token, getCookieOptions(req));
-  return res.status(200).json({
-    message: "login successful",
-  });
-
-}
-  }catch(error){
-   return res.status(500).json({
-      message:error.message
-    })
+    const isMatch = await bcrpt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(401).json({
+        message: "Invalid Credentials",
+      });
+    } else {
+      const token = user.getJWT();
+      res.cookie("token", token, getCookieOptions(req));
+      return res.status(200).json({
+        message: "login successful",
+        token: token,
+        user: user,
+      });
+    }
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message,
+    });
   }
-})
+});
 
 const upload = multer({// it will store the image in the memory of the server and will not store it in the disk. it will also limit the size of the image to 5mb.
   storage:multer.memoryStorage(),
@@ -103,8 +108,12 @@ authRouter.post("/signUp",upload.single("image"),signupAuth, async (req, res) =>
 // for logout
 authRouter.post("/logout", (req, res) => {
   try {
-    const isSecure =
-      isProduction || req.secure || req.headers["x-forwarded-proto"] === "https";
+    const isSecure = Boolean(
+      isProduction ||
+        req.secure ||
+        req.headers["x-forwarded-proto"] === "https" ||
+        (req.headers.origin && req.headers.origin.startsWith("https://"))
+    );
     res.clearCookie("token", {
       httpOnly: true,
       secure: isSecure,
@@ -113,8 +122,7 @@ authRouter.post("/logout", (req, res) => {
     res.status(200).json({
       message: "logout successful",
     });
-  }
-  catch (error) {
+  } catch (error) {
     res.status(500).json({
       message: error.message,
     });

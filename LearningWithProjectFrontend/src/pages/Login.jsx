@@ -47,7 +47,14 @@ const Login = () => {
       );
 
       if (response.data.message === "login successful") {
-        await fetchProfile();
+        if (response.data.token) {
+          localStorage.setItem("token", response.data.token);
+        }
+        if (response.data.user) {
+          dispatch(addUser(response.data.user));
+        } else {
+          await fetchProfile();
+        }
         await fetchFeed();
 
         toast.success("Welcome back! Login successful.", {

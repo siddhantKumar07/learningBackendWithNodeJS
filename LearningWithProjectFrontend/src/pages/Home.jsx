@@ -58,10 +58,6 @@ const Home = () => {
     if (!user?._id) return;
 
     startPresence(user._id);
-
-    return () => {
-      stopPresence();
-    };
   }, [user?._id]);
 
   if (isLoading) {
