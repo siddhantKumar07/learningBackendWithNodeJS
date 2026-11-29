@@ -73,6 +73,26 @@ const intializeSocket = (server) => {
       socket.join(roomId);
     });
 
+    socket.on("typing", ({ senderId, receiverId }) => {
+      if (!senderId || !receiverId) return;
+      const roomId = createRoomId(senderId, receiverId);
+      socket.to(roomId).emit("userTyping", { senderId: String(senderId) });
+      io.to(String(receiverId)).emit("userTypingNotification", {
+        senderId: String(senderId),
+        isTyping: true,
+      });
+    });
+
+    socket.on("stopTyping", ({ senderId, receiverId }) => {
+      if (!senderId || !receiverId) return;
+      const roomId = createRoomId(senderId, receiverId);
+      socket.to(roomId).emit("userStoppedTyping", { senderId: String(senderId) });
+      io.to(String(receiverId)).emit("userTypingNotification", {
+        senderId: String(senderId),
+        isTyping: false,
+      });
+    });
+
     socket.on(
       "sendMessage",
       async ({

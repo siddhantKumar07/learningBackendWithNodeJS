@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { base_url } from "../utils/constants.js";
-import { getSocket } from "../utils/socketClient.js";
-import { Images, Smile, Camera } from "lucide-react";
+import { getSocket, subscribeToPresence } from "../utils/socketClient.js";
+import { Images, Smile } from "lucide-react";
 import AboutSection from "./AboutSection.jsx";
-  import { useDispatch } from "react-redux";
 import { markChatRead } from "../utils/unreadMessageSlice.js";
 
 const EMPTY_CONNECTIONS = [];
@@ -16,6 +15,8 @@ const ChatSection = () => {
 
   const chatRef = useRef(null);
   const socketRef = useRef(null);
+  const typingTimeoutRef = useRef(null);
+  const safetyTypingTimeoutRef = useRef(null);
   const { id } = useParams();
 
   const sender = useSelector((store) => store.user);
@@ -27,6 +28,17 @@ const ChatSection = () => {
   const [storeMessage, setStoreMessage] = useState([]);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isReceiverTyping, setIsReceiverTyping] = useState(false);
+  const [onlineUsers, setOnlineUsers] = useState([]);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToPresence((users) => {
+      setOnlineUsers((users || []).map(String));
+    });
+    return unsubscribe;
+  }, []);
+
+  const isReceiverOnline = onlineUsers.includes(String(receiver?._id));
 
   useEffect(() => {
     setReceiver(null);
@@ -92,6 +104,13 @@ const ChatSection = () => {
     }
 
     const handleReceiveMessage = (data) => {
+      if (String(data.senderId) === String(receiver._id)) {
+        setIsReceiverTyping(false);
+        if (safetyTypingTimeoutRef.current) {
+          clearTimeout(safetyTypingTimeoutRef.current);
+        }
+      }
+
       setStoreMessage((previous) => {
         // Prevent duplicate appending
         const isDuplicate = previous.some(
@@ -105,7 +124,30 @@ const ChatSection = () => {
       });
     };
 
+    const handleUserTyping = ({ senderId: typingSenderId }) => {
+      if (String(typingSenderId) === String(receiver._id)) {
+        setIsReceiverTyping(true);
+        if (safetyTypingTimeoutRef.current) {
+          clearTimeout(safetyTypingTimeoutRef.current);
+        }
+        safetyTypingTimeoutRef.current = setTimeout(() => {
+          setIsReceiverTyping(false);
+        }, 3500);
+      }
+    };
+
+    const handleUserStoppedTyping = ({ senderId: typingSenderId }) => {
+      if (String(typingSenderId) === String(receiver._id)) {
+        setIsReceiverTyping(false);
+        if (safetyTypingTimeoutRef.current) {
+          clearTimeout(safetyTypingTimeoutRef.current);
+        }
+      }
+    };
+
     chatSocket.on("receiveMessage", handleReceiveMessage);
+    chatSocket.on("userTyping", handleUserTyping);
+    chatSocket.on("userStoppedTyping", handleUserStoppedTyping);
 
     const fetchMessageOnLoad = async () => {
       try {
@@ -134,7 +176,13 @@ const ChatSection = () => {
 
     return () => {
       chatSocket.off("receiveMessage", handleReceiveMessage);
+      chatSocket.off("userTyping", handleUserTyping);
+      chatSocket.off("userStoppedTyping", handleUserStoppedTyping);
       chatSocket.off("connect", joinRoom);
+      if (safetyTypingTimeoutRef.current) {
+        clearTimeout(safetyTypingTimeoutRef.current);
+      }
+      setIsReceiverTyping(false);
       socketRef.current = null;
     };
   }, [sender?._id, receiver?._id]);
@@ -147,7 +195,40 @@ const ChatSection = () => {
       top: chat.scrollHeight,
       behavior: "smooth",
     });
-  }, [storeMessage]);
+  }, [storeMessage, isReceiverTyping]);
+
+  const handleInputChange = (event) => {
+    const val = event.target.value;
+    setNewMessage(val);
+
+    if (!socketRef.current || !sender?._id || !receiver?._id) return;
+
+    if (val.trim()) {
+      socketRef.current.emit("typing", {
+        senderId: String(sender._id),
+        receiverId: String(receiver._id),
+      });
+
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+
+      typingTimeoutRef.current = setTimeout(() => {
+        socketRef.current?.emit("stopTyping", {
+          senderId: String(sender._id),
+          receiverId: String(receiver._id),
+        });
+      }, 1500);
+    } else {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+      socketRef.current.emit("stopTyping", {
+        senderId: String(sender._id),
+        receiverId: String(receiver._id),
+      });
+    }
+  };
 
   const sendMessage = async () => {
     if (
@@ -158,6 +239,14 @@ const ChatSection = () => {
     ) {
       return;
     }
+
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+    socketRef.current.emit("stopTyping", {
+      senderId: String(sender._id),
+      receiverId: String(receiver._id),
+    });
 
     setIsUploading(true);
 
@@ -235,23 +324,44 @@ const ChatSection = () => {
   return (
     <div className="grid h-full min-h-0 w-full min-w-0 grid-cols-[minmax(0,1fr)_320px] overflow-hidden bg-[#11182b] text-[#dae2fd]">
       <div className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-[#0B0D10]">
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[#2A313B] bg-[#11151B] px-4">
-          <img
-            src={receiver.photoUrl}
-            alt={`${receiver.firstName} profile`}
-            className="h-8 w-8 rounded-full object-cover ring-1 ring-[#2A313B]"
-          />
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#2A313B] bg-[#11151B] px-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative shrink-0">
+              <img
+                src={receiver.photoUrl}
+                alt={`${receiver.firstName} profile`}
+                className="h-8 w-8 rounded-full object-cover ring-1 ring-[#2A313B]"
+              />
+              {isReceiverOnline && (
+                <span
+                  title="Online"
+                  className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#11151B] bg-[#22A06B]"
+                />
+              )}
+            </div>
 
-          <h1 className="truncate text-sm font-bold capitalize text-[#E6EAF0]">
-            {receiver.firstName} {receiver.lastName}
-          </h1>
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-bold capitalize text-[#E6EAF0]">
+                {receiver.firstName} {receiver.lastName}
+              </h1>
+              {isReceiverTyping ? (
+                <p className="flex items-center gap-1 text-[11px] font-medium text-[#4F6BED] animate-pulse">
+                  typing...
+                </p>
+              ) : (
+                <p className="text-[11px] text-[#717C8A]">
+                  {isReceiverOnline ? "Active now" : "Offline"}
+                </p>
+              )}
+            </div>
+          </div>
         </header>
 
         <section
           ref={chatRef}
           className="min-h-0 flex-1 overflow-y-auto bg-[#0B0D10] px-4 py-5 sm:px-6"
         >
-          {!storeMessage.length ? (
+          {!storeMessage.length && !isReceiverTyping ? (
             <div className="flex h-full items-center justify-center text-center text-xs text-[#717C8A]">
               No messages yet. Send a message to start the conversation.
             </div>
@@ -338,6 +448,21 @@ const ChatSection = () => {
                   </div>
                 );
               })}
+
+              {isReceiverTyping && (
+                <div className="flex items-end gap-2 text-left">
+                  <img
+                    src={receiver.photoUrl}
+                    alt=""
+                    className="h-7 w-7 rounded-full object-cover ring-1 ring-[#2A313B]"
+                  />
+                  <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-xs border border-[#2A313B] bg-[#161B22] px-3.5 py-2.5 shadow-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#717C8A] animate-bounce [animation-delay:-0.3s]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#717C8A] animate-bounce [animation-delay:-0.15s]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#717C8A] animate-bounce" />
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </section>
@@ -374,7 +499,7 @@ const ChatSection = () => {
           <div className="flex min-w-0 flex-1 items-center rounded-lg border border-[#2A313B] bg-[#0B0D10] px-3 focus-within:border-[#4F6BED]">
             <input
               value={newMessage}
-              onChange={(event) => setNewMessage(event.target.value)}
+              onChange={handleInputChange}
               placeholder="Write a message..."
               className="h-9 min-w-0 flex-1 bg-transparent text-xs text-[#E6EAF0] outline-none placeholder:text-[#717C8A]"
             />

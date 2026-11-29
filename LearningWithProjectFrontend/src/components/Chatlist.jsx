@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { base_url } from "../utils/constants.js";
 import { addConnection } from "../utils/connectionSlice.js";
 import { markChatRead } from "../utils/unreadMessageSlice.js";
-import { subscribeToPresence } from "../utils/socketClient.js";
+import { subscribeToPresence, getSocket } from "../utils/socketClient.js";
 
 const Chatlist = () => {
   const dispatch = useDispatch();
@@ -19,6 +19,25 @@ const Chatlist = () => {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [onlineUsers, setOnlineUsers] = useState([]);
+  const [typingUsers, setTypingUsers] = useState({});
+
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const handleTypingNotif = ({ senderId, isTyping }) => {
+      setTypingUsers((prev) => ({
+        ...prev,
+        [String(senderId)]: Boolean(isTyping),
+      }));
+    };
+
+    socket.on("userTypingNotification", handleTypingNotif);
+
+    return () => {
+      socket.off("userTypingNotification", handleTypingNotif);
+    };
+  }, []);
 
   useEffect(() => {
     const loadConnections = async () => {
@@ -165,9 +184,15 @@ const Chatlist = () => {
                       {connection.firstName} {connection.lastName}
                     </p>
 
-                    <p className="mt-0.5 truncate text-[11px] text-[#717C8A]">
-                      {previewText}
-                    </p>
+                    {typingUsers[String(connection._id)] ? (
+                      <p className="mt-0.5 truncate text-[11px] font-medium text-[#4F6BED] animate-pulse">
+                        typing...
+                      </p>
+                    ) : (
+                      <p className="mt-0.5 truncate text-[11px] text-[#717C8A]">
+                        {previewText}
+                      </p>
+                    )}
                   </div>
 
                   {unread[String(connection._id)] > 0 && (
