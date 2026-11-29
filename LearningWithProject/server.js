@@ -6,11 +6,9 @@ const server = http.createServer(app);
 
 intializeSocket(server);
 
-try {
-    connectDB();
-} catch (error) {
-    console.error("Error connecting to database:", error);
-}
+connectDB().catch((err) => {
+  console.error("Initial database connection error:", err.message || err);
+});
 const PORT = process.env.PORT || 3000;
 
 if (!process.env.VERCEL) {
