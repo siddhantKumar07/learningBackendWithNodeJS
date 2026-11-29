@@ -26,19 +26,30 @@ const Connection = () => {
     handleConnection();
   }, [dispatch]);
   return (
-    <div className="bg-[#0B1326] text-black h-full overflow-auto scrollbar-thin w-full flex justify-center flex-wrap gap-7 items-center p-6">
-      {data && data.length > 0 ? (
-        data.map((connec) => <Card key={connec._id} user={connec} size={"w-[min(22rem,92vw)] h-[min(28rem,78vh)]"} />)
-      ) : (
-        <div className="h-[90%] px-10 py-10 flex flex-wrap flex-col gap-6 justify-center items-center">
-          <h1 className="text-3xl text-white font-bold text-center mt-8">No connections found.</h1>
-          <p className="text-center mt-4 text-3xl text-white">
-            Please check back later or explore other users to send connection requests.
-          </p>
+    <div className="bg-[#0B0D10] text-[#E6EAF0] h-full overflow-auto w-full p-6 sm:p-8">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-6">
+          <h1 className="text-xl font-bold tracking-tight text-[#E6EAF0]">Connections</h1>
+          <p className="text-xs text-[#9AA4B2]">People in your professional network</p>
         </div>
-      )}
+
+        {data && data.length > 0 ? (
+          <div className="flex flex-wrap gap-6 items-start">
+            {data.map((connec) => (
+              <Card key={connec._id} user={connec} size={"w-[min(20rem,92vw)] h-[min(26rem,75vh)]"} />
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-xl border border-[#2A313B] bg-[#161B22] p-12 text-center">
+            <h2 className="text-base font-semibold text-[#E6EAF0]">No connections found</h2>
+            <p className="mt-1 max-w-sm text-xs text-[#9AA4B2]">
+              Explore developer profiles in the Discover tab and send connection requests to grow your network.
+            </p>
+          </div>
+        )}
+      </div>
     </div>
-  )
+  );
 };
 
 export default Connection;

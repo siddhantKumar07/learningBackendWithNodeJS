@@ -238,14 +238,14 @@ const RoleEditor = ({ roles, onChange }) => {
 const FormSection = ({ icon, title, desc, children }) => {
   const Icon = icon;
   return (
-    <div className="rounded-3xl border border-white/8 bg-slate-900/50 p-6 backdrop-blur-sm space-y-4">
-      <div className="flex items-start gap-3 border-b border-white/5 pb-4">
-        <div className="rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 p-2.5 text-primary">
-          <Icon size={18} />
+    <div className="rounded-xl border border-[#2A313B] bg-[#161B22] p-5 space-y-4">
+      <div className="flex items-start gap-3 border-b border-[#2A313B] pb-4">
+        <div className="rounded-lg border border-[#2A313B] bg-[#11151B] p-2 text-[#4F6BED]">
+          <Icon size={16} />
         </div>
         <div>
-          <h2 className="text-base font-black text-white">{title}</h2>
-          {desc && <p className="text-xs text-slate-400 mt-0.5">{desc}</p>}
+          <h2 className="text-sm font-semibold text-[#E6EAF0]">{title}</h2>
+          {desc && <p className="text-xs text-[#9AA4B2] mt-0.5">{desc}</p>}
         </div>
       </div>
       <div className="pt-2">{children}</div>
@@ -379,25 +379,25 @@ const EditProject = () => {
 
   if (loading) {
     return (
-      <main className="flex h-full items-center justify-center bg-[#080d1d]">
-        <span className="loading loading-spinner loading-lg text-primary" />
+      <main className="flex h-full items-center justify-center bg-[#0B0D10]">
+        <span className="loading loading-spinner loading-lg text-[#4F6BED]" />
       </main>
     );
   }
 
   return (
-    <main className="h-full overflow-y-auto bg-[#080d1d] text-slate-100 pb-16">
+    <main className="h-full overflow-y-auto bg-[#0B0D10] text-[#E6EAF0] pb-16">
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-8">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between border-b border-[#2A313B] pb-6">
           <div>
             <button
               onClick={() => navigate(-1)}
-              className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition"
+              className="mb-2 flex items-center gap-1.5 text-xs font-medium text-[#9AA4B2] hover:text-[#E6EAF0] transition-colors"
             >
               <ArrowLeft size={14} /> Back
             </button>
-            <h1 className="text-2xl font-black text-white sm:text-3xl">Edit Project</h1>
-            <p className="text-xs text-slate-400 mt-1">
+            <h1 className="text-xl font-bold tracking-tight text-[#E6EAF0] sm:text-2xl">Edit Project</h1>
+            <p className="text-xs text-[#9AA4B2] mt-1">
               Update your project details, tech stack, and team roles.
             </p>
           </div>
@@ -617,7 +617,7 @@ const EditProject = () => {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="rounded-2xl border border-white/10 bg-white/5 px-6 py-3.5 text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition"
+              className="rounded-lg border border-[#2A313B] bg-[#11151B] px-5 py-2.5 text-xs font-medium text-[#E6EAF0] hover:bg-[#1C222B] transition-colors"
             >
               Cancel
             </button>
@@ -625,7 +625,7 @@ const EditProject = () => {
             <button
               type="submit"
               disabled={saving}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-secondary py-3.5 text-sm font-semibold text-white shadow-xl shadow-primary/25 hover:opacity-95 transition disabled:opacity-50"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#4F6BED] py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#405BD0] disabled:opacity-50"
             >
               {saving ? (
                 <>
@@ -634,7 +634,7 @@ const EditProject = () => {
                 </>
               ) : (
                 <>
-                  <Save size={17} />
+                  <Save size={15} />
                   Save Changes
                 </>
               )}

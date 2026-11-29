@@ -107,37 +107,37 @@ const MyProjects = () => {
   ];
 
   return (
-    <main className="h-full overflow-y-auto bg-[#080d1d] text-slate-100 pb-16">
+    <main className="h-full overflow-y-auto bg-[#0B0D10] text-[#E6EAF0] pb-16">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 space-y-6">
         {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#2A313B] pb-6">
           <div>
-            <h1 className="text-2xl font-black text-white sm:text-3xl">My Projects Hub</h1>
-            <p className="text-xs text-slate-400 mt-1">
+            <h1 className="text-xl font-bold tracking-tight text-[#E6EAF0] sm:text-2xl">My Projects Hub</h1>
+            <p className="text-xs text-[#9AA4B2] mt-1">
               Manage your created projects, teams you've joined, and submitted collaboration requests.
             </p>
           </div>
 
           <Link
             to="/projects/create"
-            className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-secondary px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-primary/25 hover:opacity-95 transition self-start sm:self-auto"
+            className="flex items-center gap-2 rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0] self-start sm:self-auto"
           >
-            <Plus size={16} /> Create New Project
+            <Plus size={15} /> Create New Project
           </Link>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#2A313B] pb-2">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 onClick={() => setSearchParams({ tab: tab.id })}
-                className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition ${
+                className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
                   isActive
-                    ? "bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/20"
-                    : "text-slate-400 hover:bg-white/5 hover:text-white"
+                    ? "bg-[#1C222B] text-[#E6EAF0] border border-[#2A313B]"
+                    : "text-[#9AA4B2] hover:bg-[#161B22] hover:text-[#E6EAF0] border border-transparent"
                 }`}
               >
                 <span>{tab.label}</span>
@@ -149,7 +149,7 @@ const MyProjects = () => {
         {/* Content Area */}
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <span className="loading loading-spinner loading-lg text-primary" />
+            <span className="loading loading-spinner loading-lg text-[#4F6BED]" />
           </div>
         ) : (
           <div>
@@ -168,9 +168,9 @@ const MyProjects = () => {
                       return (
                         <div
                           key={project._id}
-                          className="flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-900/60 shadow-xl backdrop-blur-sm transition hover:border-white/20"
+                          className="flex flex-col overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] transition-colors hover:border-[#4F6BED]/40"
                         >
-                          <div className="relative h-40 bg-slate-800">
+                          <div className="relative h-40 bg-[#11151B]">
                             {project.coverImage ? (
                               <img
                                 src={project.coverImage}
@@ -178,7 +178,7 @@ const MyProjects = () => {
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <div className="flex h-full w-full items-center justify-center bg-slate-800 text-slate-600 font-bold">
+                              <div className="flex h-full w-full items-center justify-center bg-[#11151B] text-[#717C8A] font-semibold text-xs">
                                 {project.category}
                               </div>
                             )}
@@ -187,31 +187,31 @@ const MyProjects = () => {
                             </div>
 
                             {project.pendingRequestCount > 0 && (
-                              <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-red-500/90 px-2.5 py-1 text-[11px] font-black text-white shadow-lg animate-pulse">
+                              <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-[#D9534D] px-2.5 py-1 text-[11px] font-semibold text-white shadow">
                                 <Users size={12} />
                                 {project.pendingRequestCount} Request{project.pendingRequestCount > 1 ? "s" : ""}
                               </div>
                             )}
                           </div>
 
-                          <div className="flex flex-1 flex-col p-5 space-y-3">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                          <div className="flex flex-1 flex-col p-4 space-y-3">
+                            <span className="text-[11px] font-medium uppercase tracking-wider text-[#4F6BED]">
                               {project.category}
                             </span>
-                            <h3 className="text-base font-black text-white line-clamp-1">
+                            <h3 className="text-sm font-semibold text-[#E6EAF0] line-clamp-1">
                               {project.title}
                             </h3>
-                            <p className="text-xs text-slate-400 line-clamp-2">
+                            <p className="text-xs text-[#9AA4B2] line-clamp-2">
                               {project.description}
                             </p>
 
-                            <div className="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-white/5">
+                            <div className="flex items-center justify-between text-xs text-[#9AA4B2] pt-2 border-t border-[#2A313B]">
                               <span>
-                                Team: <span className="font-bold text-white">{memberCount} / {project.teamSize}</span>
+                                Team: <span className="font-semibold text-[#E6EAF0]">{memberCount} / {project.teamSize}</span>
                               </span>
                               <span>
                                 Open Roles:{" "}
-                                <span className="font-bold text-primary">
+                                <span className="font-semibold text-[#4F6BED]">
                                   {(project.openRoles || []).reduce((sum, r) => sum + r.openings, 0)}
                                 </span>
                               </span>
@@ -221,7 +221,7 @@ const MyProjects = () => {
                             <div className="pt-2">
                               <Link
                                 to={`/projects/${project._id}/workspace`}
-                                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-secondary py-2 text-xs font-bold text-white shadow-md shadow-primary/20 hover:opacity-95 transition mb-2"
+                                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#4F6BED] py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0] mb-2"
                               >
                                 Team Workspace
                               </Link>
@@ -229,23 +229,23 @@ const MyProjects = () => {
                             <div className="mt-auto grid grid-cols-4 gap-1.5">
                               <Link
                                 to={`/projects/${project._id}`}
-                                className="flex items-center justify-center rounded-xl bg-white/5 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/10 hover:text-white transition"
+                                className="flex items-center justify-center rounded-lg border border-[#2A313B] bg-[#11151B] py-1.5 text-xs font-medium text-[#E6EAF0] hover:bg-[#1C222B] transition-colors"
                               >
                                 View
                               </Link>
                               <Link
                                 to={`/projects/${project._id}/edit`}
-                                className="flex items-center justify-center rounded-xl bg-white/5 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/10 hover:text-white transition"
+                                className="flex items-center justify-center rounded-lg border border-[#2A313B] bg-[#11151B] py-1.5 text-xs font-medium text-[#E6EAF0] hover:bg-[#1C222B] transition-colors"
                               >
                                 Edit
                               </Link>
                               <Link
                                 to={`/projects/${project._id}/manage`}
-                                className="flex items-center justify-center rounded-xl bg-primary/20 py-1.5 text-xs font-bold text-primary hover:bg-primary/30 transition relative"
+                                className="flex items-center justify-center rounded-lg border border-[#4F6BED]/30 bg-[#4F6BED]/10 py-1.5 text-xs font-medium text-[#4F6BED] hover:bg-[#4F6BED]/20 transition-colors relative"
                               >
                                 Manage
                                 {project.pendingRequestCount > 0 && (
-                                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
+                                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#D9534D] text-[9px] font-bold text-white">
                                     {project.pendingRequestCount}
                                   </span>
                                 )}
@@ -253,7 +253,7 @@ const MyProjects = () => {
                               <button
                                 onClick={() => handleDeleteProject(project._id)}
                                 disabled={actionLoading === project._id}
-                                className="flex items-center justify-center rounded-xl bg-red-500/10 py-1.5 text-xs font-bold text-red-400 hover:bg-red-500/20 transition"
+                                className="flex items-center justify-center rounded-lg border border-[#D9534D]/30 bg-[#D9534D]/10 py-1.5 text-xs font-medium text-[#D9534D] hover:bg-[#D9534D]/20 transition-colors"
                                 title="Delete Project"
                               >
                                 <Trash2 size={13} />
@@ -283,35 +283,34 @@ const MyProjects = () => {
                       return (
                         <div
                           key={project._id}
-                          className="flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-900/60 shadow-xl backdrop-blur-sm transition hover:border-white/20 p-5 space-y-4"
+                          className="flex flex-col overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] transition-colors hover:border-[#4F6BED]/40 p-4 space-y-3"
                         >
                           <div className="flex items-start justify-between">
                             <div>
                               <ProjectStatusBadge status={project.projectStatus} />
-                              <h3 className="font-black text-white text-base mt-2">{project.title}</h3>
-                              <p className="text-xs text-slate-400 mt-0.5 capitalize">
+                              <h3 className="font-semibold text-[#E6EAF0] text-sm mt-2">{project.title}</h3>
+                              <p className="text-xs text-[#9AA4B2] mt-0.5 capitalize">
                                 Lead: {project.owner?.firstName} {project.owner?.lastName}
                               </p>
                             </div>
-                            <span className="rounded-full bg-green-500/15 border border-green-500/30 px-2.5 py-1 text-[11px] font-bold text-green-400">
+                            <span className="rounded border border-[#22A06B]/30 bg-[#22A06B]/15 px-2 py-0.5 text-[10px] font-medium text-[#22A06B]">
                               Member
                             </span>
                           </div>
 
-                          <p className="text-xs text-slate-400 line-clamp-3">
+                          <p className="text-xs text-[#9AA4B2] line-clamp-3">
                             {project.description}
                           </p>
 
-                          <div className="flex items-center gap-3 text-xs text-slate-400">
+                          <div className="flex items-center gap-3 text-xs text-[#9AA4B2]">
                             <span>Team: {memberCount} members</span>
                             {project.githubUrl && (
                               <a
                                 href={project.githubUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-1 hover:text-white transition"
+                                className="flex items-center gap-1 hover:text-[#E6EAF0] transition-colors"
                               >
-                                 Repo
                                 Repo
                               </a>
                             )}
@@ -320,30 +319,30 @@ const MyProjects = () => {
                                 href={project.liveUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex items-center gap-1 hover:text-white transition"
+                                className="flex items-center gap-1 hover:text-[#E6EAF0] transition-colors"
                               >
                                 <ExternalLink size={13} /> Demo
                               </a>
                             )}
                           </div>
 
-                          <div className="mt-auto flex items-center gap-2 pt-2 border-t border-white/5">
+                          <div className="mt-auto flex items-center gap-2 pt-2 border-t border-[#2A313B]">
                             <Link
                               to={`/projects/${project._id}/workspace`}
-                              className="flex-1 rounded-xl bg-gradient-to-r from-primary to-secondary py-2 text-center text-xs font-bold text-white shadow-md shadow-primary/20 hover:opacity-95 transition"
+                              className="flex-1 rounded-lg bg-[#4F6BED] py-1.5 text-center text-xs font-medium text-white transition-colors hover:bg-[#405BD0]"
                             >
                               Workspace
                             </Link>
                             <Link
                               to={`/projects/${project._id}`}
-                              className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-center text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white transition"
+                              className="rounded-lg border border-[#2A313B] bg-[#11151B] px-3 py-1.5 text-center text-xs font-medium text-[#E6EAF0] hover:bg-[#1C222B] transition-colors"
                             >
                               Details
                             </Link>
                             <button
                               onClick={() => handleLeaveProject(project._id, project.title)}
                               disabled={actionLoading === project._id}
-                              className="rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-500/20 transition disabled:opacity-50"
+                              className="rounded-lg border border-[#D9534D]/30 bg-[#D9534D]/10 px-3 py-1.5 text-xs font-medium text-[#D9534D] hover:bg-[#D9534D]/20 transition-colors disabled:opacity-50"
                             >
                               Leave
                             </button>
@@ -362,61 +361,61 @@ const MyProjects = () => {
                 {myRequests.length === 0 ? (
                   <ProjectEmptyState variant="requests" />
                 ) : (
-                  <div className="space-y-4 max-w-3xl mx-auto">
+                  <div className="space-y-3 max-w-3xl mx-auto">
                     {myRequests.map((req) => (
                       <div
                         key={req._id}
-                        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-3xl border border-white/10 bg-slate-900/60 p-5 shadow-xl backdrop-blur-sm"
+                        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-[#2A313B] bg-[#161B22] p-4"
                       >
-                        <div className="flex items-start gap-4">
+                        <div className="flex items-start gap-3.5">
                           <img
                             src={req.project?.coverImage || req.project?.owner?.photoUrl}
                             alt=""
-                            className="h-12 w-12 rounded-2xl object-cover bg-slate-800"
+                            className="h-11 w-11 rounded-lg object-cover bg-[#11151B] border border-[#2A313B]"
                             onError={(e) => {
                               e.currentTarget.src =
                                 "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
                             }}
                           />
                           <div>
-                            <div className="flex items-center gap-2.5">
-                              <h3 className="font-bold text-white text-base">
+                            <div className="flex items-center gap-2">
+                              <h3 className="font-semibold text-[#E6EAF0] text-sm">
                                 {req.project?.title || "Project"}
                               </h3>
                               <span
-                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${
+                                className={`rounded px-2 py-0.5 text-[10px] font-medium uppercase border ${
                                   req.status === "accepted"
-                                    ? "bg-green-500/20 text-green-400"
+                                    ? "bg-[#22A06B]/15 border-[#22A06B]/30 text-[#22A06B]"
                                     : req.status === "rejected"
-                                    ? "bg-red-500/20 text-red-400"
+                                    ? "bg-[#D9534D]/15 border-[#D9534D]/30 text-[#D9534D]"
                                     : req.status === "pending"
-                                    ? "bg-yellow-500/20 text-yellow-400"
-                                    : "bg-slate-700 text-slate-400"
+                                    ? "bg-[#D9A441]/15 border-[#D9A441]/30 text-[#D9A441]"
+                                    : "bg-[#1C222B] border-[#2A313B] text-[#9AA4B2]"
                                 }`}
                               >
                                 {req.status}
                               </span>
                             </div>
 
-                            <p className="text-xs text-slate-400 mt-1">
-                              Applied for position:{" "}
-                              <span className="font-bold text-primary">{req.requestedRole}</span> •{" "}
+                            <p className="text-xs text-[#9AA4B2] mt-1">
+                              Applied for:{" "}
+                              <span className="font-medium text-[#4F6BED]">{req.requestedRole}</span> •{" "}
                               {new Date(req.createdAt).toLocaleDateString()}
                             </p>
 
-                            <p className="text-xs text-slate-300 mt-2 italic bg-white/3 p-2.5 rounded-xl border border-white/5 line-clamp-2">
+                            <p className="text-xs text-[#9AA4B2] mt-2 italic bg-[#11151B] p-2.5 rounded-lg border border-[#2A313B] line-clamp-2">
                               "{req.message}"
                             </p>
                           </div>
                         </div>
 
                         {/* Status Actions */}
-                        <div className="flex items-center gap-2 self-start sm:self-auto">
+                        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
                           {req.status === "pending" && (
                             <button
                               onClick={() => handleCancelRequest(req.project?._id, req._id)}
                               disabled={actionLoading === req._id}
-                              className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-400 hover:text-white transition disabled:opacity-50"
+                              className="rounded-lg border border-[#2A313B] bg-[#11151B] px-3 py-1.5 text-xs font-medium text-[#9AA4B2] hover:bg-[#1C222B] hover:text-[#E6EAF0] transition-colors disabled:opacity-50"
                             >
                               Cancel Request
                             </button>
@@ -425,7 +424,7 @@ const MyProjects = () => {
                           {req.project?._id && (
                             <Link
                               to={`/projects/${req.project._id}`}
-                              className="rounded-xl bg-primary/20 px-4 py-2 text-xs font-bold text-primary hover:bg-primary/30 transition"
+                              className="rounded-lg border border-[#4F6BED]/30 bg-[#4F6BED]/10 px-3.5 py-1.5 text-xs font-medium text-[#4F6BED] hover:bg-[#4F6BED]/20 transition-colors"
                             >
                               View Project
                             </Link>

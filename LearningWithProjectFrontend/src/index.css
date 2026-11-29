@@ -2,3 +2,163 @@
 @plugin "daisyui" {
   themes: all;
 }
+
+@theme {
+  --color-canvas-default: #0B0D10;
+  --color-canvas-subtle: #11151B;
+  --color-surface-card: #161B22;
+  --color-surface-elevated: #1C222B;
+  --color-surface-border: #2A313B;
+  --color-accent-primary: #4F6BED;
+  --color-accent-hover: #405BD0;
+  --color-text-primary: #E6EAF0;
+  --color-text-secondary: #9AA4B2;
+  --color-text-muted: #717C8A;
+  --color-state-success: #22A06B;
+  --color-state-danger: #D9534D;
+  --color-state-warning: #D9A441;
+
+  --color-primary: #4F6BED;
+  --color-primary-hover: #405BD0;
+  --color-secondary: #161B22;
+}
+
+/* Global resets for clean developer UI */
+body {
+  background-color: #0B0D10;
+  color: #E6EAF0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar styling - minimal, dark, professional */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0D10;
+}
+::-webkit-scrollbar-thumb {
+  background: #2A313B;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3B4452;
+}
+
+/* Universal button active scale feedback (scale 0.90) & cursor pointer */
+button,
+[type="button"],
+[type="submit"],
+[type="reset"],
+.btn,
+[role="button"] {
+  cursor: pointer;
+  transition: transform 120ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+  user-select: none;
+}
+
+button:active:not(:disabled),
+[type="button"]:active:not(:disabled),
+[type="submit"]:active:not(:disabled),
+[type="reset"]:active:not(:disabled),
+.btn:active:not(:disabled),
+[role="button"]:active {
+  transform: scale(0.90) !important;
+}
+
+button:disabled,
+[type="button"]:disabled,
+[type="submit"]:disabled,
+[type="reset"]:disabled,
+.btn:disabled {
+  cursor: not-allowed !important;
+  opacity: 0.55 !important;
+}
+
+/* Also apply active:scale-90 and cursor: pointer to button-styled anchor / Link tags */
+a.btn,
+a[class*="rounded-"][class*="py-"]:not([class*="line-clamp"]),
+a[class*="bg-"][class*="rounded-"] {
+  cursor: pointer;
+  transition: transform 120ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+a.btn:active,
+a[class*="rounded-"][class*="py-"]:active:not([class*="line-clamp"]),
+a[class*="bg-"][class*="rounded-"]:active {
+  transform: scale(0.90) !important;
+}
+
+/* Remove daisyUI glow and excessive pill buttons */
+.btn {
+  box-shadow: none !important;
+  text-transform: none;
+  font-weight: 500;
+}
+
+.btn-primary {
+  background-color: #4F6BED !important;
+  border-color: #4F6BED !important;
+  color: #FFFFFF !important;
+}
+.btn-primary:hover {
+  background-color: #405BD0 !important;
+  border-color: #405BD0 !important;
+}
+
+.btn-secondary {
+  background-color: #161B22 !important;
+  border-color: #2A313B !important;
+  color: #E6EAF0 !important;
+}
+.btn-secondary:hover {
+  background-color: #1C222B !important;
+  border-color: #3B4452 !important;
+}
+
+.btn-outline {
+  background-color: transparent !important;
+  border-color: #2A313B !important;
+  color: #9AA4B2 !important;
+}
+.btn-outline:hover {
+  background-color: #161B22 !important;
+  color: #E6EAF0 !important;
+  border-color: #3B4452 !important;
+}
+
+.btn-error {
+  background-color: #D9534D !important;
+  border-color: #D9534D !important;
+  color: #FFFFFF !important;
+}
+.btn-error:hover {
+  background-color: #C6453F !important;
+  border-color: #C6453F !important;
+}
+
+.btn-success {
+  background-color: #22A06B !important;
+  border-color: #22A06B !important;
+  color: #FFFFFF !important;
+}
+.btn-success:hover {
+  background-color: #1C8558 !important;
+  border-color: #1C8558 !important;
+}
+
+/* Clean inputs */
+.input, .textarea, .select {
+  background-color: #11151B !important;
+  border-color: #2A313B !important;
+  color: #E6EAF0 !important;
+  box-shadow: none !important;
+  border-radius: 0.5rem;
+}
+.input:focus, .textarea:focus, .select:focus {
+  border-color: #4F6BED !important;
+  outline: none !important;
+}

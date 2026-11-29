@@ -46,3 +46,5 @@ export const stopPresence = () => {
   onlineUsers = [];
   listeners.clear();
 };
+
+export default getSocket;

@@ -89,16 +89,16 @@ const TagInput = ({ label, placeholder, tags, onAdd, onRemove, suggestions }) =>
             onFocus={() => setShowSuggestions(true)}
             onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
             placeholder={tags.length === 0 ? placeholder : "Type and press Enter..."}
-            className="w-full bg-transparent py-1 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+            className="w-full bg-transparent py-1 text-xs text-[#E6EAF0] placeholder:text-[#717C8A] focus:outline-none"
           />
           {showSuggestions && filtered.length > 0 && (
-            <div className="absolute left-0 top-8 z-30 w-56 rounded-2xl border border-white/10 bg-slate-900 p-1.5 shadow-2xl">
+            <div className="absolute left-0 top-8 z-30 w-56 rounded-lg border border-[#2A313B] bg-[#161B22] p-1.5 shadow-xl">
               {filtered.map((s) => (
                 <button
                   key={s}
                   type="button"
                   onMouseDown={() => handleAdd(s)}
-                  className="flex w-full items-center rounded-xl px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white text-left transition"
+                  className="flex w-full items-center rounded-md px-3 py-1.5 text-xs font-medium text-[#9AA4B2] hover:bg-[#1C222B] hover:text-[#E6EAF0] text-left transition-colors"
                 >
                   {s}
                 </button>
@@ -107,7 +107,7 @@ const TagInput = ({ label, placeholder, tags, onAdd, onRemove, suggestions }) =>
           )}
         </div>
       </div>
-      <p className="mt-1 text-[11px] text-slate-500">Press Enter or select suggestion to add</p>
+      <p className="mt-1 text-[11px] text-[#717C8A]">Press Enter or select suggestion to add</p>
     </div>
   );
 };
@@ -241,14 +241,14 @@ const RoleEditor = ({ roles, onChange }) => {
 const FormSection = ({ icon, title, desc, children }) => {
   const Icon = icon;
   return (
-    <div className="rounded-3xl border border-white/8 bg-slate-900/50 p-6 backdrop-blur-sm space-y-4">
-      <div className="flex items-start gap-3 border-b border-white/5 pb-4">
-        <div className="rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 p-2.5 text-primary">
-          <Icon size={18} />
+    <div className="rounded-xl border border-[#2A313B] bg-[#161B22] p-5 space-y-4">
+      <div className="flex items-start gap-3 border-b border-[#2A313B] pb-4">
+        <div className="rounded-lg border border-[#2A313B] bg-[#11151B] p-2 text-[#4F6BED]">
+          <Icon size={16} />
         </div>
         <div>
-          <h2 className="text-base font-black text-white">{title}</h2>
-          {desc && <p className="text-xs text-slate-400 mt-0.5">{desc}</p>}
+          <h2 className="text-sm font-semibold text-[#E6EAF0]">{title}</h2>
+          {desc && <p className="text-xs text-[#9AA4B2] mt-0.5">{desc}</p>}
         </div>
       </div>
       <div className="pt-2">{children}</div>
@@ -334,19 +334,19 @@ const CreateProject = () => {
   };
 
   return (
-    <main className="h-full overflow-y-auto bg-[#080d1d] text-slate-100 pb-16">
+    <main className="h-full overflow-y-auto bg-[#0B0D10] text-[#E6EAF0] pb-16">
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-8">
         {/* Header */}
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#2A313B] pb-6">
           <div>
             <button
               onClick={() => navigate(-1)}
-              className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition"
+              className="mb-2 flex items-center gap-1.5 text-xs font-medium text-[#9AA4B2] hover:text-[#E6EAF0] transition-colors"
             >
               <ArrowLeft size={14} /> Back
             </button>
-            <h1 className="text-2xl font-black text-white sm:text-3xl">Create a New Project</h1>
-            <p className="text-xs text-slate-400 mt-1">
+            <h1 className="text-xl font-bold tracking-tight text-[#E6EAF0] sm:text-2xl">Create a New Project</h1>
+            <p className="text-xs text-[#9AA4B2] mt-1">
               Share your software project with the DevCollab community and recruit team members.
             </p>
           </div>
@@ -354,7 +354,7 @@ const CreateProject = () => {
           <button
             type="button"
             onClick={() => setShowPreview((v) => !v)}
-            className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white self-start sm:self-auto transition"
+            className="flex items-center gap-2 rounded-lg border border-[#2A313B] bg-[#11151B] px-3.5 py-1.5 text-xs font-medium text-[#E6EAF0] hover:bg-[#1C222B] self-start sm:self-auto transition-colors"
           >
             <Eye size={15} />
             {showPreview ? "Hide Live Preview" : "Show Card Preview"}
@@ -668,7 +668,7 @@ const CreateProject = () => {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="rounded-2xl border border-white/10 bg-white/5 px-6 py-3.5 text-sm font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition"
+              className="rounded-lg border border-[#2A313B] bg-[#11151B] px-5 py-2.5 text-xs font-medium text-[#E6EAF0] hover:bg-[#1C222B] transition-colors"
             >
               Cancel
             </button>
@@ -676,7 +676,7 @@ const CreateProject = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-secondary py-3.5 text-sm font-semibold text-white shadow-xl shadow-primary/25 hover:opacity-95 transition disabled:opacity-50"
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#4F6BED] py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#405BD0] disabled:opacity-50"
             >
               {submitting ? (
                 <>
@@ -685,7 +685,7 @@ const CreateProject = () => {
                 </>
               ) : (
                 <>
-                  <Rocket size={17} />
+                  <Rocket size={15} />
                   Publish Project
                 </>
               )}

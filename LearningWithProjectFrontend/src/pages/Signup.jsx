@@ -1,13 +1,36 @@
 import axios from "axios";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Bounce, ToastContainer, toast } from "react-toastify";
 import { Link, useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
 import { base_url } from "../utils/constants.js";
+import { addUser } from "../utils/userSlice.js";
 import validator from "validator";
 
 const Signup = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const currentUser = useSelector((store) => store.user);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (currentUser?._id) {
+      navigate("/dashboard", { replace: true });
+      return;
+    }
+
+    axios
+      .get(`${base_url}/profile/view`, { withCredentials: true })
+      .then((res) => {
+        if (res.data?.user) {
+          dispatch(addUser(res.data.user));
+          navigate("/dashboard", { replace: true });
+        }
+      })
+      .catch(() => {
+        // Not authenticated, stay on signup
+      });
+  }, [currentUser?._id, navigate, dispatch]);
 
   const [data, setData] = useState({
     firstName: "",
@@ -110,68 +133,58 @@ const Signup = () => {
   };
 
   const inputClass =
-    "input w-full rounded-xl border-white/10 bg-white/5 text-white placeholder:text-white/30 transition duration-300 focus:border-primary focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-primary/30";
+    "w-full rounded-lg border border-[#2A313B] bg-[#11151B] px-3 py-1.5 text-xs text-[#E6EAF0] placeholder:text-[#717C8A] transition-colors duration-150 focus:border-[#4F6BED] focus:outline-none";
 
   return (
-    <main className="relative flex h-screen items-center justify-center overflow-hidden bg-slate-950 px-3 py-3 text-white sm:px-4">
-      <div className="absolute -left-24 -top-24 h-72 w-72 animate-pulse rounded-full bg-primary/30 blur-3xl" />
-      <div className="absolute -bottom-32 -right-20 h-96 w-96 animate-pulse rounded-full bg-secondary/25 blur-3xl [animation-delay:1s]" />
-      <div className="absolute left-1/2 top-1/3 h-40 w-40 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
-
-      <section className="relative grid h-[calc(100vh-1.5rem)] w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white/10 bg-white/10 shadow-2xl shadow-primary/20 backdrop-blur-xl md:grid-cols-[0.85fr_1.5fr]">
-        <div className="relative hidden overflow-hidden bg-gradient-to-br from-primary via-indigo-600 to-secondary p-8 md:flex md:flex-col md:justify-between">
-          <div className="absolute -right-16 -top-16 h-48 w-48 animate-spin rounded-full border-[24px] border-white/10 [animation-duration:12s]" />
-          <div className="absolute -bottom-20 -left-20 h-56 w-56 rounded-full border-[30px] border-white/10" />
-
-          <div className="relative">
-            <div className="mb-5 inline-flex h-14 w-14 animate-bounce items-center justify-center rounded-2xl bg-white/20 text-3xl shadow-lg">
-              🚀
+    <main className="relative flex min-h-screen items-center justify-center bg-[#0B0D10] px-4 py-8 text-[#E6EAF0]">
+      <section className="relative grid w-full max-w-4xl overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] shadow-2xl md:grid-cols-[0.85fr_1.5fr]">
+        <div className="hidden border-r border-[#2A313B] bg-[#11151B] p-8 text-[#E6EAF0] md:flex md:flex-col md:justify-between">
+          <div>
+            <div className="mb-6 flex items-center">
+              <img
+                src="/devcollab-logo.png"
+                alt="DevCollab"
+                className="h-8 w-auto object-contain"
+              />
             </div>
-
-            <h1 className="text-4xl font-black leading-tight">
-              Start your
-              <br />
-              journey!
+            <h1 className="text-2xl font-bold tracking-tight text-[#E6EAF0]">
+              Create an account
             </h1>
-
-            <p className="mt-4 max-w-sm leading-relaxed text-white/80">
-              Create your account and connect with a community built for growth.
+            <p className="mt-3 text-xs leading-relaxed text-[#9AA4B2]">
+              Join a community of developers collaborating on real-world projects and workspaces.
             </p>
           </div>
 
-          <div className="relative flex flex-wrap gap-2 text-sm text-white/70">
-            <span className="rounded-full bg-white/15 px-3 py-1.5">
-              ✨ Discover
-            </span>
-            <span className="rounded-full bg-white/15 px-3 py-1.5">
-              🤝 Connect
-            </span>
+          <div className="space-y-3 border-t border-[#2A313B] pt-6 text-xs text-[#9AA4B2]">
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#22A06B]" />
+              <span>Showcase your developer profile & skills</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#4F6BED]" />
+              <span>Collaborate with project teams</span>
+            </div>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="min-h-0 overflow-hidden p-4 sm:p-7">
+        <form onSubmit={handleSubmit} className="p-6 sm:p-8">
           <div className="mb-4">
-            <p className="mb-1 text-xs font-bold uppercase tracking-[0.25em] text-primary">
-              Join the community
-            </p>
-
-            <h2 className="text-3xl font-black">Create account</h2>
-
-            <p className="mt-1 text-sm text-white/50">
-              Fill in your details to get started.
+            <h2 className="text-xl font-bold tracking-tight text-[#E6EAF0]">Sign up</h2>
+            <p className="mt-1 text-xs text-[#9AA4B2]">
+              Fill in your details to create your developer profile.
             </p>
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             {([
               ["First name", "firstName", "text", "John"],
               ["Last name", "lastName", "text", "Doe"],
               ["Email", "emailId", "email", "you@example.com"],
-              ["Password", "password", "password", "Create a password"],
-              ["Age", "age", "number", "Your age"],
+              ["Password", "password", "password", "Create password"],
+              ["Age", "age", "number", "24"],
             ]).map(([label, name, type, placeholder]) => (
-              <label key={name} className="form-control">
-                <span className="mb-1 text-sm font-semibold text-white/80">
+              <label key={name} className="block">
+                <span className="mb-1 block text-xs font-medium text-[#9AA4B2]">
                   {label}
                 </span>
 
@@ -182,13 +195,13 @@ const Signup = () => {
                   value={data[name]}
                   placeholder={placeholder}
                   onChange={handleChange}
-                  className={`${inputClass} h-10`}
+                  className={inputClass}
                 />
               </label>
             ))}
 
-            <label className="form-control">
-              <span className="mb-1 text-sm font-semibold text-white/80">
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-[#9AA4B2]">
                 Gender
               </span>
 
@@ -197,25 +210,25 @@ const Signup = () => {
                 name="gender"
                 value={data.gender}
                 onChange={handleChange}
-                className={`${inputClass} h-10`}
+                className={inputClass}
               >
-                <option value="" className="bg-slate-900">
+                <option value="" className="bg-[#161B22]">
                   Select gender
                 </option>
-                <option value="Male" className="bg-slate-900">
+                <option value="Male" className="bg-[#161B22]">
                   Male
                 </option>
-                <option value="Female" className="bg-slate-900">
+                <option value="Female" className="bg-[#161B22]">
                   Female
                 </option>
-                <option value="Other" className="bg-slate-900">
+                <option value="Other" className="bg-[#161B22]">
                   Other
                 </option>
               </select>
             </label>
 
-            <label className="form-control sm:col-span-2">
-              <span className="mb-1 text-sm font-semibold text-white/80">
+            <label className="block sm:col-span-2">
+              <span className="mb-1 block text-xs font-medium text-[#9AA4B2]">
                 Profile photo
               </span>
 
@@ -225,12 +238,12 @@ const Signup = () => {
                 name="image"
                 accept="image/*"
                 onChange={handleChange}
-                className="file-input file-input-sm w-full rounded-xl border-white/10 bg-white/5 text-white"
+                className="w-full rounded-lg border border-[#2A313B] bg-[#11151B] p-1.5 text-xs text-[#9AA4B2] file:mr-3 file:rounded-md file:border-0 file:bg-[#1C222B] file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#E6EAF0] hover:file:bg-[#2A313B]"
               />
             </label>
 
-            <label className="form-control sm:col-span-2">
-              <span className="mb-1 text-sm font-semibold text-white/80">
+            <label className="block sm:col-span-2">
+              <span className="mb-1 block text-xs font-medium text-[#9AA4B2]">
                 Skills
               </span>
 
@@ -240,12 +253,12 @@ const Signup = () => {
                 value={data.skills}
                 placeholder="React, Node.js, MongoDB"
                 onChange={handleChange}
-                className={`${inputClass} h-10`}
+                className={inputClass}
               />
             </label>
 
-            <label className="form-control sm:col-span-2">
-              <span className="mb-1 text-sm font-semibold text-white/80">
+            <label className="block sm:col-span-2">
+              <span className="mb-1 block text-xs font-medium text-[#9AA4B2]">
                 About
               </span>
 
@@ -253,9 +266,9 @@ const Signup = () => {
                 name="about"
                 rows="2"
                 value={data.about}
-                placeholder="Tell us something about yourself..."
+                placeholder="Brief developer bio..."
                 onChange={handleChange}
-                className={`${inputClass} resize-none py-2`}
+                className={`${inputClass} resize-none`}
               />
             </label>
           </div>
@@ -263,23 +276,23 @@ const Signup = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="btn btn-primary mt-4 h-10 min-h-10 w-full rounded-xl border-0 text-sm font-bold shadow-lg shadow-primary/30 transition duration-300 hover:-translate-y-1 hover:shadow-primary/50"
+            className="mt-4 flex w-full items-center justify-center rounded-lg bg-[#4F6BED] py-2 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#405BD0] disabled:opacity-50"
           >
             {isLoading ? (
               <>
-                <span className="loading loading-spinner loading-sm" />
+                <span className="loading loading-spinner loading-xs mr-2" />
                 Creating account...
               </>
             ) : (
-              "Create account →"
+              "Create account"
             )}
           </button>
 
-          <p className="mt-3 text-center text-xs text-white/50">
+          <p className="mt-4 text-center text-xs text-[#9AA4B2]">
             Already have an account?{" "}
             <Link
               to="/login"
-              className="font-bold text-primary transition hover:text-secondary hover:underline"
+              className="font-medium text-[#4F6BED] hover:underline"
             >
               Sign in
             </Link>

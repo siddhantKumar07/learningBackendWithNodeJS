@@ -52,18 +52,18 @@ const ProjectEmptyState = ({ variant = "explore" }) => {
   const Icon = config.icon;
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-inner">
-        <Icon size={36} className="text-slate-400" />
+    <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+      <div className="rounded-xl border border-[#2A313B] bg-[#161B22] p-3.5 text-[#717C8A]">
+        <Icon size={28} />
       </div>
       <div>
-        <h3 className="text-base font-bold text-white">{config.title}</h3>
-        <p className="mt-1 text-sm text-slate-400 max-w-sm mx-auto">{config.desc}</p>
+        <h3 className="text-sm font-bold text-[#E6EAF0]">{config.title}</h3>
+        <p className="mt-1 text-xs text-[#9AA4B2] max-w-sm mx-auto">{config.desc}</p>
       </div>
       {config.action && (
         <Link
           to={config.action.to}
-          className="mt-2 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-secondary px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition hover:opacity-95"
+          className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0]"
         >
           {config.action.label}
         </Link>

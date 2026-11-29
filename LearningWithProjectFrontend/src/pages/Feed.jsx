@@ -57,8 +57,8 @@ const Feed = () => {
 
   if (loading) {
     return (
-      <main className="flex h-full min-h-0 w-full items-center justify-center bg-[#080d1d]">
-        <span className="loading loading-spinner loading-lg text-primary" />
+      <main className="flex h-full min-h-0 w-full items-center justify-center bg-[#0B0D10]">
+        <span className="loading loading-spinner loading-lg text-[#4F6BED]" />
       </main>
     );
   }
@@ -67,22 +67,19 @@ const Feed = () => {
   const backUser = feedUser.at(-2);
 
   return (
-    <main className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#080d1d]">
-      <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-primary/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-secondary/10 blur-3xl" />
-
-      <header className="relative z-10 flex shrink-0 items-center justify-between border-b border-white/5 px-5 py-4 sm:px-10">
+    <main className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#0B0D10] text-[#E6EAF0]">
+      <header className="relative z-10 flex shrink-0 items-center justify-between border-b border-[#2A313B] px-6 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-gradient-to-br from-primary to-secondary p-3 text-white shadow-lg shadow-primary/25">
-            <Compass size={22} />
+          <div className="rounded-lg border border-[#2A313B] bg-[#161B22] p-2 text-[#4F6BED]">
+            <Compass size={18} />
           </div>
 
           <div>
-            <h1 className="text-xl font-black tracking-tight text-white sm:text-2xl">
-              Discover Connections
+            <h1 className="text-base font-bold tracking-tight text-[#E6EAF0]">
+              Discover Developers
             </h1>
-            <p className="text-xs text-slate-400">
-              Find people who share your interests
+            <p className="text-xs text-[#9AA4B2]">
+              Swipe right to connect or left to skip
             </p>
           </div>
         </div>
@@ -90,11 +87,10 @@ const Feed = () => {
 
       <section className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-hidden px-4 py-5">
         {!activeUser && (
-          <div className="text-center text-white">
-            <div className="mb-5 text-6xl">✨</div>
-            <h2 className="text-2xl font-black">You’re all caught up!</h2>
-            <p className="mt-2 text-sm text-slate-400">
-              Check back later for more connections.
+          <div className="text-center text-[#E6EAF0]">
+            <h2 className="text-lg font-bold text-[#E6EAF0]">You’re all caught up!</h2>
+            <p className="mt-1 text-xs text-[#9AA4B2]">
+              Check back later for more developer profiles.
             </p>
           </div>
         )}

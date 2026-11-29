@@ -11,7 +11,7 @@ const Card = ({ user, show = false, size }) => {
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-[2rem] bg-slate-900 shadow-2xl shadow-black/40 ${size}`}
+      className={`group relative overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] shadow-xl ${size}`}
       style={{ contain: "layout paint", willChange: "transform" }}
     >
       <img
@@ -19,56 +19,53 @@ const Card = ({ user, show = false, size }) => {
         alt={`${firstName} ${lastName}`}
         draggable="false"
         loading="eager"
-        className="absolute inset-0 h-full w-full select-none object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        className="absolute inset-0 h-full w-full select-none object-cover"
       />
 
-      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/90" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D10] via-[#0B0D10]/50 to-transparent" />
 
       {show && (
-        <div className="absolute left-4 right-4 top-4 flex justify-between">
-          <div className="flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-500/20 px-3 py-2 text-sm font-bold text-emerald-100 backdrop-blur-md">
-            <Heart size={16} />
+        <div className="absolute left-3 right-3 top-3 flex justify-between">
+          <div className="flex items-center gap-1.5 rounded-md border border-[#22A06B]/40 bg-[#161B22]/90 px-2.5 py-1 text-xs font-semibold text-[#22A06B] backdrop-blur-sm">
+            <Heart size={14} />
             Interested
           </div>
 
-          <div className="flex items-center gap-2 rounded-full border border-red-300/30 bg-red-500/20 px-3 py-2 text-sm font-bold text-red-100 backdrop-blur-md">
-            Ignore
-            <X size={16} />
+          <div className="flex items-center gap-1.5 rounded-md border border-[#D9534D]/40 bg-[#161B22]/90 px-2.5 py-1 text-xs font-semibold text-[#D9534D] backdrop-blur-sm">
+            Skip
+            <X size={14} />
           </div>
         </div>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-        <h2 className="text-3xl font-black capitalize tracking-tight">
+      <div className="absolute inset-x-0 bottom-0 p-5 text-[#E6EAF0]">
+        <h2 className="text-xl font-bold capitalize tracking-tight text-[#E6EAF0]">
           {firstName} {lastName}
         </h2>
 
         {user?.about && (
-          <p className="mt-1 line-clamp-2 text-sm text-white/75">
+          <p className="mt-1 line-clamp-2 text-xs text-[#9AA4B2]">
             {user.about}
           </p>
         )}
 
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
           {Array.isArray(user?.skills) && user.skills.length > 0 ? (
             user.skills.slice(0, 5).map((skill, index) => (
-              <Motion.span
+              <span
                 key={`${skill}-${index}`}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                className="rounded-full border border-white/15 bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-md"
+                className="rounded-md border border-[#2A313B] bg-[#161B22]/90 px-2 py-0.5 text-[11px] font-medium text-[#E6EAF0]"
               >
                 {skill}
-              </Motion.span>
+              </span>
             ))
           ) : (
-            <span className="text-sm text-white/60">No skills listed</span>
+            <span className="text-xs text-[#717C8A]">No skills listed</span>
           )}
         </div>
 
-        <div className="mt-4 flex justify-between border-t border-white/20 pt-3 text-sm font-semibold text-white/80">
-          <span>{user?.age ? `${user.age} years` : "Age unavailable"}</span>
+        <div className="mt-3 flex justify-between border-t border-[#2A313B] pt-2.5 text-xs text-[#9AA4B2]">
+          <span>{user?.age ? `${user.age} yrs` : "Age not specified"}</span>
           <span className="capitalize">{user?.gender || "Not specified"}</span>
         </div>
       </div>

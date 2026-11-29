@@ -330,22 +330,22 @@ const WorkspaceTasks = () => {
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#070b18] p-4 sm:p-6">
+    <div className="flex h-full flex-col overflow-hidden bg-[#0B0D10] p-4 sm:p-6 text-[#E6EAF0]">
       {/* ─── CONTROLS BAR: SEARCH, FILTERS & CREATE BUTTON ─────────────── */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/8 pb-4 shrink-0">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#2A313B] pb-4 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Search Input */}
           <div className="relative">
             <Search
-              size={14}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+              size={13}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#717C8A]"
             />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search tasks or tags..."
-              className="w-48 sm:w-64 rounded-2xl border border-white/10 bg-slate-900/80 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-primary focus:outline-none"
+              className="w-48 sm:w-60 rounded-lg border border-[#2A313B] bg-[#11151B] py-1.5 pl-8 pr-3 text-xs text-[#E6EAF0] placeholder-[#717C8A] focus:border-[#4F6BED] focus:outline-none transition-colors"
             />
           </div>
 
@@ -353,25 +353,25 @@ const WorkspaceTasks = () => {
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="rounded-2xl border border-white/10 bg-slate-900/80 px-3 py-2 text-xs text-slate-300 focus:border-primary focus:outline-none"
+            className="rounded-lg border border-[#2A313B] bg-[#11151B] px-2.5 py-1.5 text-xs text-[#E6EAF0] focus:border-[#4F6BED] focus:outline-none"
           >
-            <option value="All">All Priorities</option>
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-            <option value="Urgent">Urgent</option>
+            <option value="All" className="bg-[#161B22]">All Priorities</option>
+            <option value="Low" className="bg-[#161B22]">Low</option>
+            <option value="Medium" className="bg-[#161B22]">Medium</option>
+            <option value="High" className="bg-[#161B22]">High</option>
+            <option value="Urgent" className="bg-[#161B22]">Urgent</option>
           </select>
 
           {/* Assignee Filter */}
           <select
             value={assigneeFilter}
             onChange={(e) => setAssigneeFilter(e.target.value)}
-            className="rounded-2xl border border-white/10 bg-slate-900/80 px-3 py-2 text-xs text-slate-300 focus:border-primary focus:outline-none"
+            className="rounded-lg border border-[#2A313B] bg-[#11151B] px-2.5 py-1.5 text-xs text-[#E6EAF0] focus:border-[#4F6BED] focus:outline-none"
           >
-            <option value="All">All Assignees</option>
-            <option value="MyTasks">Assigned to Me</option>
+            <option value="All" className="bg-[#161B22]">All Assignees</option>
+            <option value="MyTasks" className="bg-[#161B22]">Assigned to Me</option>
             {teamAssignees.map((a) => (
-              <option key={a.id} value={a.id}>
+              <option key={a.id} value={a.id} className="bg-[#161B22]">
                 {a.name}
               </option>
             ))}
@@ -381,9 +381,9 @@ const WorkspaceTasks = () => {
         {/* Create Task Button */}
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-secondary px-4 py-2 text-xs font-bold text-white shadow-lg shadow-primary/25 hover:opacity-95 transition shrink-0 self-start sm:self-auto"
+          className="flex items-center gap-2 rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0] shrink-0 self-start sm:self-auto"
         >
-          <Plus size={16} /> Create Task
+          <Plus size={15} /> Create Task
         </button>
       </div>
 
@@ -395,17 +395,17 @@ const WorkspaceTasks = () => {
           return (
             <div
               key={col.id}
-              className="flex flex-col rounded-3xl border border-white/8 bg-[#090f23]/60 backdrop-blur-sm overflow-hidden min-h-[30rem]"
+              className="flex flex-col rounded-xl border border-[#2A313B] bg-[#11151B] overflow-hidden min-h-[30rem]"
             >
               {/* Column Header */}
               <div
-                className={`flex items-center justify-between border-b px-4 py-3 ${col.color}`}
+                className={`flex items-center justify-between border-b border-[#2A313B] px-3.5 py-2.5 ${col.color}`}
               >
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-black uppercase tracking-wider">
+                  <span className="text-xs font-semibold uppercase tracking-wider">
                     {col.label}
                   </span>
-                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold">
+                  <span className="rounded bg-[#161B22] border border-[#2A313B] px-1.5 py-0.2 text-[10px] font-medium text-[#9AA4B2]">
                     {colTasks.length}
                   </span>
                 </div>
@@ -442,7 +442,7 @@ const WorkspaceTasks = () => {
                           setSelectedTask(task);
                           setShowDetailModal(true);
                         }}
-                        className="group relative cursor-pointer rounded-2xl border border-white/8 bg-slate-900/90 p-4 shadow-md transition-all hover:-translate-y-0.5 hover:border-white/20 hover:shadow-primary/5"
+                        className="group relative cursor-pointer rounded-lg border border-[#2A313B] bg-[#161B22] p-3.5 transition-colors hover:border-[#4F6BED]/40"
                       >
                         {/* Priority Badge & Due Date */}
                         <div className="flex items-center justify-between gap-2 mb-2">
@@ -589,12 +589,12 @@ const WorkspaceTasks = () => {
       {/* ─── CREATE TASK MODAL ────────────────────────────────────────── */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#090f23] p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-4 border-b border-white/8">
-              <h3 className="text-base font-black text-white">Create New Task</h3>
+          <div className="w-full max-w-lg rounded-xl border border-[#2A313B] bg-[#161B22] p-5 shadow-2xl">
+            <div className="flex items-center justify-between pb-3.5 border-b border-[#2A313B]">
+              <h3 className="text-base font-semibold text-[#E6EAF0]">Create New Task</h3>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-[#717C8A] hover:text-[#E6EAF0]"
               >
                 <X size={18} />
               </button>
@@ -788,7 +788,7 @@ const WorkspaceTasks = () => {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-2xl bg-gradient-to-r from-primary to-secondary px-5 py-2 text-xs font-bold text-white shadow-lg shadow-primary/25 hover:opacity-95"
+                  className="rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0]"
                 >
                   Create Task
                 </button>
@@ -801,9 +801,9 @@ const WorkspaceTasks = () => {
       {/* ─── TASK DETAIL MODAL WITH COMMENTS ──────────────────────────── */}
       {showDetailModal && selectedTask && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="flex h-[90vh] max-h-[46rem] w-full max-w-2xl flex-col rounded-3xl border border-white/10 bg-[#090f23] shadow-2xl overflow-hidden">
+          <div className="flex h-[90vh] max-h-[46rem] w-full max-w-2xl flex-col rounded-xl border border-[#2A313B] bg-[#161B22] shadow-2xl overflow-hidden">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-white/8 px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#2A313B] px-5 py-3.5">
               <div className="flex items-center gap-2.5">
                 <span
                   className={`rounded-lg border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
@@ -1007,7 +1007,7 @@ const WorkspaceTasks = () => {
                   <button
                     type="submit"
                     disabled={isSubmittingComment || !newCommentText.trim()}
-                    className="flex items-center justify-center rounded-2xl bg-gradient-to-r from-primary to-secondary px-4 py-2 text-xs font-bold text-white shadow-md shadow-primary/20 hover:opacity-95 disabled:opacity-40"
+                    className="flex items-center justify-center rounded-lg bg-[#4F6BED] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0] disabled:opacity-40"
                   >
                     {isSubmittingComment ? (
                       <span className="loading loading-spinner loading-xs" />

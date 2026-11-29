@@ -39,31 +39,25 @@ const ProjectCard = ({ project, onBookmark, bookmarkLoading }) => {
   const categoryColor = CATEGORY_COLORS[category] || "text-slate-400";
 
   return (
-    <Motion.article
-      layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      whileHover={{ y: -2 }}
-      transition={{ duration: 0.2 }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-white/8 bg-slate-900/60 shadow-lg backdrop-blur-sm hover:border-white/20 hover:shadow-primary/5 transition-all duration-200"
+    <article
+      className="group flex flex-col overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] shadow-sm transition-colors duration-150 hover:border-[#3B4452]"
     >
       {/* Cover Image */}
-      <div className="relative h-40 w-full overflow-hidden bg-slate-800">
+      <div className="relative h-36 w-full overflow-hidden bg-[#11151B]">
         {coverImage ? (
           <img
             src={coverImage}
             alt={title}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900">
-            <Code2 size={40} className="text-slate-600" />
+          <div className="flex h-full w-full items-center justify-center bg-[#11151B]">
+            <Code2 size={32} className="text-[#717C8A]" />
           </div>
         )}
 
         {/* Status badge */}
-        <div className="absolute left-3 top-3">
+        <div className="absolute left-2.5 top-2.5">
           <ProjectStatusBadge status={projectStatus} />
         </div>
 
@@ -72,37 +66,37 @@ const ProjectCard = ({ project, onBookmark, bookmarkLoading }) => {
           type="button"
           onClick={(e) => { e.preventDefault(); onBookmark && onBookmark(_id, isBookmarked); }}
           disabled={bookmarkLoading === _id}
-          className="absolute right-3 top-3 rounded-xl bg-slate-900/80 p-1.5 text-slate-400 backdrop-blur-sm transition hover:text-primary"
+          className="absolute right-2.5 top-2.5 rounded-lg border border-[#2A313B] bg-[#161B22]/90 p-1.5 text-[#9AA4B2] transition hover:text-[#4F6BED]"
           aria-label={isBookmarked ? "Remove bookmark" : "Bookmark project"}
         >
-          {isBookmarked ? <BookmarkCheck size={16} className="text-primary" /> : <Bookmark size={16} />}
+          {isBookmarked ? <BookmarkCheck size={14} className="text-[#4F6BED]" /> : <Bookmark size={14} />}
         </button>
       </div>
 
       {/* Content */}
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-2.5 p-4">
         {/* Category */}
-        <p className={`text-[11px] font-bold uppercase tracking-wider ${categoryColor}`}>{category}</p>
+        <p className={`text-[10px] font-semibold uppercase tracking-wider text-[#9AA4B2]`}>{category}</p>
 
         {/* Title */}
-        <h3 className="text-base font-black leading-snug text-white line-clamp-2">{title}</h3>
+        <h3 className="text-sm font-bold leading-snug text-[#E6EAF0] line-clamp-2">{title}</h3>
 
         {/* Description */}
-        <p className="text-sm leading-relaxed text-slate-400 line-clamp-3">{shortDesc}</p>
+        <p className="text-xs leading-relaxed text-[#9AA4B2] line-clamp-2">{shortDesc}</p>
 
         {/* Tech Stack */}
         {techStack.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1">
             {techStack.slice(0, 5).map((tech) => (
               <span
                 key={tech}
-                className="rounded-lg bg-white/5 px-2 py-0.5 text-[11px] font-medium text-slate-300"
+                className="rounded-md border border-[#2A313B] bg-[#11151B] px-2 py-0.5 text-[10px] font-medium text-[#9AA4B2]"
               >
                 {tech}
               </span>
             ))}
             {techStack.length > 5 && (
-              <span className="rounded-lg bg-white/5 px-2 py-0.5 text-[11px] text-slate-500">
+              <span className="rounded-md border border-[#2A313B] bg-[#11151B] px-1.5 py-0.5 text-[10px] text-[#717C8A]">
                 +{techStack.length - 5}
               </span>
             )}
@@ -110,17 +104,17 @@ const ProjectCard = ({ project, onBookmark, bookmarkLoading }) => {
         )}
 
         {/* Owner + Team Info */}
-        <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2 border-t border-[#2A313B]/60 pt-2 text-xs text-[#9AA4B2]">
+          <div className="flex items-center gap-1.5">
             <img
               src={owner?.photoUrl}
               alt={owner?.firstName}
-              className="h-6 w-6 rounded-full object-cover ring-1 ring-white/10"
+              className="h-5 w-5 rounded-full object-cover ring-1 ring-[#2A313B]"
               onError={(e) => { e.currentTarget.src = "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"; }}
             />
-            <span className="capitalize font-medium text-white">{owner?.firstName} {owner?.lastName}</span>
+            <span className="capitalize text-xs font-medium text-[#E6EAF0]">{owner?.firstName} {owner?.lastName}</span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 text-[11px] text-[#717C8A]">
             <Users size={12} />
             <span>{memberCount} / {teamSize}</span>
           </div>
@@ -128,64 +122,63 @@ const ProjectCard = ({ project, onBookmark, bookmarkLoading }) => {
 
         {/* Open Roles */}
         {lookingForCollaborators && availableRoles.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1">
             {availableRoles.slice(0, 3).map((role) => (
               <span
                 key={role.roleName}
-                className="rounded-lg border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
+                className="rounded-md border border-[#2A313B] bg-[#1C222B] px-2 py-0.5 text-[10px] font-medium text-[#E6EAF0]"
               >
                 {role.roleName} ×{role.openings}
               </span>
             ))}
             {availableRoles.length > 3 && (
-              <span className="rounded-lg border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-slate-500">
-                +{availableRoles.length - 3} more
+              <span className="rounded-md border border-[#2A313B] bg-[#11151B] px-1.5 py-0.5 text-[10px] text-[#717C8A]">
+                +{availableRoles.length - 3}
               </span>
             )}
           </div>
         )}
 
         {!lookingForCollaborators && (
-          <span className="text-[11px] text-slate-500 italic">Not accepting members</span>
+          <span className="text-[10px] text-[#717C8A] italic">Not accepting members</span>
         )}
 
         {lookingForCollaborators && availableRoles.length === 0 && memberCount >= teamSize && (
-          <span className="text-[11px] text-orange-400 font-medium">Team Full</span>
+          <span className="text-[10px] text-[#D9A441] font-medium">Team Full</span>
         )}
 
         {/* Actions */}
-        <div className="mt-auto flex gap-2 pt-2">
+        <div className="mt-auto flex items-center gap-2 pt-2 border-t border-[#2A313B]/60">
           <Link
             to={`/projects/${_id}`}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary/15 px-3 py-2 text-xs font-semibold text-primary transition hover:bg-primary/25"
+            className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#2A313B] bg-[#11151B] px-3 py-1.5 text-xs font-medium text-[#E6EAF0] transition-colors hover:bg-[#1C222B]"
           >
-            View Project
-            <ArrowRight size={13} />
+            Details
+            <ArrowRight size={12} />
           </Link>
 
           {!isOwner && !isMember && lookingForCollaborators && memberCount < teamSize && (
             <Link
               to={`/projects/${_id}`}
-              className="flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
+              className="rounded-lg bg-[#4F6BED] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#405BD0]"
             >
-              Join
+              Apply
             </Link>
           )}
 
           {isOwner && (
-            <span className="flex items-center rounded-xl border border-primary/30 px-2 py-2 text-[10px] font-bold text-primary">
+            <span className="rounded-md border border-[#4F6BED]/30 bg-[#4F6BED]/10 px-2 py-1 text-[10px] font-medium text-[#4F6BED]">
               Owner
             </span>
           )}
           {isMember && !isOwner && (
-            <span className="flex items-center rounded-xl border border-green-500/30 px-2 py-2 text-[10px] font-bold text-green-400">
+            <span className="rounded-md border border-[#22A06B]/30 bg-[#22A06B]/10 px-2 py-1 text-[10px] font-medium text-[#22A06B]">
               Member
             </span>
           )}
         </div>
       </div>
-    </Motion.article>
+    </article>
   );
-};
-
+}
 export default ProjectCard;

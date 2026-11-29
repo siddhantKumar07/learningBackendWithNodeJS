@@ -61,25 +61,25 @@ const WorkspaceTeam = () => {
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
       {/* ─── TOP HEADER ───────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/8 pb-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#2A313B] pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <Users size={20} className="text-primary" />
-            <h1 className="text-2xl font-black text-white">Team Management</h1>
-            <span className="rounded-full bg-primary/20 px-2.5 py-0.5 text-xs font-bold text-primary">
+            <Users size={18} className="text-[#4F6BED]" />
+            <h1 className="text-xl font-bold tracking-tight text-[#E6EAF0]">Team Management</h1>
+            <span className="rounded border border-[#4F6BED]/30 bg-[#4F6BED]/10 px-2 py-0.5 text-xs font-medium text-[#4F6BED]">
               {team.length} Members
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#9AA4B2] mt-1">
             Active collaborators and contributors working on{" "}
-            <span className="text-white font-semibold">{project.title}</span>.
+            <span className="text-[#E6EAF0] font-medium">{project.title}</span>.
           </p>
         </div>
 
         {isOwner && (
           <Link
             to={`/projects/${project._id}/manage`}
-            className="flex items-center gap-1.5 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-2 text-xs font-bold text-primary hover:bg-primary/20 transition self-start sm:self-auto"
+            className="flex items-center gap-1.5 rounded-lg border border-[#4F6BED]/30 bg-[#4F6BED]/10 px-3.5 py-1.5 text-xs font-medium text-[#4F6BED] hover:bg-[#4F6BED]/20 transition-colors self-start sm:self-auto"
           >
             <Settings size={14} /> Manage Applications & Roster
           </Link>
@@ -87,7 +87,7 @@ const WorkspaceTeam = () => {
       </div>
 
       {/* ─── TEAM MEMBER CARDS GRID ───────────────────────────────────── */}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {team.map((member) => {
           const mUser = member.user || {};
           const mId = String(mUser._id || mUser);
@@ -97,21 +97,21 @@ const WorkspaceTeam = () => {
           return (
             <div
               key={mId}
-              className={`flex flex-col justify-between overflow-hidden rounded-3xl border bg-slate-900/60 p-5 shadow-xl backdrop-blur-sm transition-all hover:border-white/20 ${
+              className={`flex flex-col justify-between overflow-hidden rounded-xl border bg-[#161B22] p-4 transition-colors hover:border-[#4F6BED]/40 ${
                 member.isOwner
-                  ? "border-primary/30 shadow-primary/5"
-                  : "border-white/8"
+                  ? "border-[#4F6BED]/40"
+                  : "border-[#2A313B]"
               }`}
             >
               <div>
                 {/* Member Top Row: Avatar, Name & Online Dot */}
-                <div className="flex items-start gap-3.5">
+                <div className="flex items-start gap-3">
                   <div className="relative shrink-0">
                     <img
                       src={mUser.photoUrl}
                       alt={mUser.firstName}
-                      className={`h-14 w-14 rounded-2xl object-cover ring-2 ${
-                        member.isOwner ? "ring-primary" : "ring-white/10"
+                      className={`h-12 w-12 rounded-lg object-cover ring-1 ${
+                        member.isOwner ? "ring-[#4F6BED]" : "ring-[#2A313B]"
                       }`}
                       onError={(e) => {
                         e.currentTarget.src =
@@ -119,8 +119,8 @@ const WorkspaceTeam = () => {
                       }}
                     />
                     <span
-                      className={`absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full ring-2 ring-[#070b18] ${
-                        isOnline ? "bg-green-500" : "bg-slate-600"
+                      className={`absolute -bottom-1 -right-1 h-3 w-3 rounded-full ring-2 ring-[#161B22] ${
+                        isOnline ? "bg-[#22A06B]" : "bg-[#717C8A]"
                       }`}
                       title={isOnline ? "Online" : "Offline"}
                     />
@@ -128,21 +128,21 @@ const WorkspaceTeam = () => {
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <h3 className="truncate font-black text-white text-base capitalize">
+                      <h3 className="truncate font-semibold text-[#E6EAF0] text-sm capitalize">
                         {mUser.firstName} {mUser.lastName}
                       </h3>
                       {isSelf && (
-                        <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-slate-300">
+                        <span className="rounded bg-[#1C222B] border border-[#2A313B] px-1.5 py-0.2 text-[9px] font-medium text-[#9AA4B2]">
                           You
                         </span>
                       )}
                     </div>
 
                     <span
-                      className={`inline-block mt-0.5 rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                      className={`inline-block mt-0.5 rounded px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${
                         member.isOwner
-                          ? "bg-primary/20 text-primary border border-primary/30"
-                          : "bg-white/5 text-slate-300 border border-white/10"
+                          ? "bg-[#4F6BED]/10 text-[#4F6BED] border border-[#4F6BED]/30"
+                          : "bg-[#11151B] text-[#9AA4B2] border border-[#2A313B]"
                       }`}
                     >
                       {member.role}
@@ -199,7 +199,7 @@ const WorkspaceTeam = () => {
                 {!isSelf ? (
                   <button
                     onClick={() => handleOpenDirectChat(mId)}
-                    className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-secondary px-3.5 py-1.5 text-xs font-bold text-white shadow-md shadow-primary/20 hover:opacity-95 transition"
+                    className="flex items-center gap-1.5 rounded-lg bg-[#4F6BED] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#405BD0] transition-colors"
                   >
                     <MessageCircle size={13} />
                     Message

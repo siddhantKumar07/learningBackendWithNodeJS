@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { base_url } from "../../utils/constants";
-import { getSocket } from "../../utils/socketClient";
+import { getSocket } from "../../utils/socketClient.js";
 import { markChatRead } from "../../utils/unreadMessageSlice";
 
 const WorkspaceChat = () => {
@@ -238,20 +238,20 @@ const WorkspaceChat = () => {
   return (
     <div className="flex h-[calc(100vh-4rem)] w-full overflow-hidden">
       {/* ─── MAIN CHAT AREA ─────────────────────────────────────────────── */}
-      <div className="flex flex-1 flex-col overflow-hidden bg-[#070b18]">
+      <div className="flex flex-1 flex-col overflow-hidden bg-[#0B0D10]">
         {/* Chat Sub-Header */}
-        <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/8 bg-[#090f23]/60 px-5">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#2A313B] bg-[#11151B] px-5">
           <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-            <h2 className="text-xs font-bold text-white"># team-collaboration</h2>
-            <span className="text-[11px] text-slate-500 hidden sm:inline">
+            <span className="flex h-2 w-2 rounded-full bg-[#22A06B]" />
+            <h2 className="text-xs font-semibold text-[#E6EAF0]"># team-collaboration</h2>
+            <span className="text-[11px] text-[#717C8A] hidden sm:inline">
               Private group channel for {project.title}
             </span>
           </div>
 
           <button
             onClick={() => setShowMembersDrawer(!showMembersDrawer)}
-            className="flex items-center gap-1.5 rounded-xl border border-white/8 bg-white/5 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white transition"
+            className="flex items-center gap-1.5 rounded-lg border border-[#2A313B] bg-[#161B22] px-2.5 py-1 text-xs font-medium text-[#E6EAF0] hover:bg-[#1C222B] transition-colors"
           >
             <Users size={13} />
             <span>Members ({allTeamMembers.length})</span>
@@ -433,7 +433,7 @@ const WorkspaceChat = () => {
         {/* Chat Input Bar */}
         <form
           onSubmit={handleSendMessage}
-          className="border-t border-white/8 bg-[#090f23]/90 p-3 sm:p-4 flex items-center gap-2"
+          className="border-t border-[#2A313B] bg-[#11151B] p-3 sm:p-4 flex items-center gap-2"
         >
           {/* File attachment button */}
           <input
@@ -446,11 +446,11 @@ const WorkspaceChat = () => {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
-            className="rounded-2xl border border-white/10 bg-white/5 p-2.5 text-slate-400 hover:bg-white/10 hover:text-white transition disabled:opacity-50"
+            className="rounded-lg border border-[#2A313B] bg-[#161B22] p-2 text-[#9AA4B2] hover:bg-[#1C222B] hover:text-[#E6EAF0] transition-colors disabled:opacity-50"
             title="Attach image or file"
           >
             {isUploading ? (
-              <span className="loading loading-spinner loading-xs text-primary" />
+              <span className="loading loading-spinner loading-xs text-[#4F6BED]" />
             ) : (
               <Paperclip size={16} />
             )}
@@ -462,30 +462,30 @@ const WorkspaceChat = () => {
             value={inputText}
             onChange={handleInputChange}
             placeholder={`Message #team-collaboration...`}
-            className="flex-1 rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-primary focus:outline-none"
+            className="flex-1 rounded-lg border border-[#2A313B] bg-[#161B22] px-3.5 py-2 text-xs text-[#E6EAF0] placeholder-[#717C8A] focus:border-[#4F6BED] focus:outline-none transition-colors"
           />
 
           {/* Send button */}
           <button
             type="submit"
             disabled={!inputText.trim() && !selectedAttachment}
-            className="flex items-center justify-center rounded-2xl bg-gradient-to-r from-primary to-secondary p-2.5 text-white shadow-lg shadow-primary/20 hover:opacity-95 transition disabled:opacity-40"
+            className="flex items-center justify-center rounded-lg bg-[#4F6BED] p-2.5 text-white hover:bg-[#405BD0] transition-colors disabled:opacity-40"
           >
-            <Send size={16} />
+            <Send size={15} />
           </button>
         </form>
       </div>
 
       {/* ─── RIGHT MEMBERS ROSTER DRAWER (DESKTOP / TOGGLE) ─────────────── */}
       {showMembersDrawer && (
-        <aside className="w-64 shrink-0 border-l border-white/8 bg-[#090f23] p-4 flex flex-col space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-white/8">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">
+        <aside className="w-64 shrink-0 border-l border-[#2A313B] bg-[#11151B] p-4 flex flex-col space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-[#2A313B]">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9AA4B2]">
               Team Channel Members
             </h3>
             <button
               onClick={() => setShowMembersDrawer(false)}
-              className="text-slate-400 hover:text-white"
+              className="text-[#717C8A] hover:text-[#E6EAF0]"
             >
               <X size={14} />
             </button>

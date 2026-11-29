@@ -50,23 +50,23 @@ const PendingConnection = () => {
 
   if (loading) {
     return (
-      <main className="flex h-full min-h-0 w-full items-center justify-center bg-[#080d1d]">
-        <span className="loading loading-spinner loading-lg text-primary" />
+      <main className="flex h-full min-h-0 w-full items-center justify-center bg-[#0B0D10]">
+        <span className="loading loading-spinner loading-lg text-[#4F6BED]" />
       </main>
     );
   }
 
   if (!connections.length) {
     return (
-      <main className="flex h-full min-h-0 w-full items-center justify-center bg-[#080d1d] px-6 text-white">
+      <main className="flex h-full min-h-0 w-full items-center justify-center bg-[#0B0D10] px-6 text-[#E6EAF0]">
         <div className="max-w-md text-center">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary">
-            <Clock3 size={38} />
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-[#2A313B] bg-[#161B22] text-[#717C8A]">
+            <Clock3 size={24} />
           </div>
 
-          <h1 className="text-2xl font-black">No pending requests</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-400">
-            You’re all caught up. New connection requests will appear here.
+          <h1 className="text-base font-semibold text-[#E6EAF0]">No pending requests</h1>
+          <p className="mt-1 text-xs text-[#9AA4B2]">
+            You’re all caught up. When someone sends you a connection request, it will appear here.
           </p>
         </div>
       </main>
@@ -74,16 +74,13 @@ const PendingConnection = () => {
   }
 
   return (
-    <main className="h-full min-h-0 w-full overflow-y-auto bg-[#080d1d] px-4 py-6 text-white sm:px-8 lg:px-12">
-      <header className="mx-auto mb-7 max-w-7xl">
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">
-          Community
-        </p>
-        <h1 className="mt-2 text-3xl font-black sm:text-4xl">
-          Connection requests
+    <main className="h-full min-h-0 w-full overflow-y-auto bg-[#0B0D10] px-6 py-6 text-[#E6EAF0] sm:px-8">
+      <header className="mx-auto mb-6 max-w-7xl">
+        <h1 className="text-xl font-bold tracking-tight text-[#E6EAF0]">
+          Pending Requests
         </h1>
-        <p className="mt-2 text-sm text-slate-400">
-          Review people who want to connect with you.
+        <p className="text-xs text-[#9AA4B2]">
+          Review and respond to incoming connection requests
         </p>
       </header>
 
@@ -96,51 +93,51 @@ const PendingConnection = () => {
           return (
             <article
               key={requestId}
-              className="group overflow-hidden rounded-3xl border border-white/10 bg-slate-900 shadow-lg shadow-black/20 transition-colors duration-200 hover:border-primary/40"
+              className="overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] shadow-sm transition-colors duration-150 hover:border-[#3B4452]"
             >
-              <div className="relative h-72 overflow-hidden">
+              <div className="relative h-56 overflow-hidden">
                 <img
                   src={sender?.photoUrl}
                   alt={`${sender?.firstName || "User"} profile`}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  className="h-full w-full object-cover"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#161B22] via-transparent to-transparent" />
 
-                <div className="absolute bottom-4 left-4 right-4">
-                  <h2 className="text-2xl font-black capitalize">
+                <div className="absolute bottom-3 left-4 right-4">
+                  <h2 className="text-lg font-bold capitalize text-[#E6EAF0]">
                     {sender?.firstName} {sender?.lastName}
                   </h2>
 
-                  <p className="mt-1 line-clamp-2 text-sm text-white/70">
+                  <p className="line-clamp-2 text-xs text-[#9AA4B2]">
                     {sender?.about || "No introduction available."}
                   </p>
                 </div>
               </div>
 
-              <div className="p-5">
-                <div className="mb-5 flex items-center justify-between rounded-2xl bg-white/[0.04] px-4 py-3 text-sm">
-                  <span className="text-slate-300">
-                    {sender?.age ? `${sender.age} years` : "Age unavailable"}
+              <div className="p-4">
+                <div className="mb-4 flex items-center justify-between rounded-lg border border-[#2A313B] bg-[#11151B] px-3 py-2 text-xs">
+                  <span className="text-[#9AA4B2]">
+                    {sender?.age ? `${sender.age} yrs` : "Age unavailable"}
                   </span>
-                  <span className="capitalize text-slate-300">
+                  <span className="capitalize text-[#9AA4B2]">
                     {sender?.gender || "Not specified"}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     disabled={isProcessing}
                     onClick={() => handleClick("accepted", requestId)}
-                    className="btn btn-primary rounded-xl border-0 font-bold shadow-lg shadow-primary/20 transition-transform duration-150 hover:-translate-y-0.5 active:scale-95 disabled:opacity-60"
+                    className="flex items-center justify-center gap-1.5 rounded-lg bg-[#4F6BED] py-1.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#405BD0] disabled:opacity-50"
                   >
                     {isProcessing ? (
-                      <span className="loading loading-spinner loading-sm" />
+                      <span className="loading loading-spinner loading-xs" />
                     ) : (
-                      <Check size={18} />
+                      <Check size={14} />
                     )}
                     Accept
                   </button>
@@ -149,10 +146,10 @@ const PendingConnection = () => {
                     type="button"
                     disabled={isProcessing}
                     onClick={() => handleClick("rejected", requestId)}
-                    className="btn rounded-xl border border-red-400/20 bg-red-500/10 font-bold text-red-300 transition-transform duration-150 hover:bg-red-500/20 active:scale-95 disabled:opacity-60"
+                    className="flex items-center justify-center gap-1.5 rounded-lg border border-[#2A313B] bg-[#11151B] py-1.5 text-xs font-medium text-[#D9534D] transition-colors duration-150 hover:bg-[#D9534D]/10 disabled:opacity-50"
                   >
-                    <X size={18} />
-                    Reject
+                    <X size={14} />
+                    Decline
                   </button>
                 </div>
               </div>

@@ -94,7 +94,7 @@ const EditProfile = ({ user, setIsEditing }) => {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-primary focus:bg-white/10 focus:ring-2 focus:ring-primary/20";
+    "w-full rounded-lg border border-[#2A313B] bg-[#11151B] px-3 py-2 text-xs text-[#E6EAF0] placeholder:text-[#717C8A] outline-none transition-colors duration-150 focus:border-[#4F6BED]";
 
   const previewUser = {
     ...user,
@@ -107,28 +107,22 @@ const EditProfile = ({ user, setIsEditing }) => {
   };
 
   return (
-    <main className="relative flex h-full min-h-0 w-full items-center justify-center overflow-y-hidden overflow-x-hidden bg-[#080d1d] p-4 text-white sm:p-8">
-      <div className="pointer-events-none absolute -left-32 -top-32 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -right-32 h-80 w-80 rounded-full bg-secondary/10 blur-3xl" />
-
-      <section className="relative grid w-full max-w-5xl gap-6 lg:grid-cols-[1fr_360px]">
+    <main className="flex h-full min-h-0 w-full items-center justify-center overflow-y-auto bg-[#0B0D10] p-4 text-[#E6EAF0] sm:p-8">
+      <section className="grid w-full max-w-5xl gap-6 lg:grid-cols-[1fr_360px]">
         <form
           onSubmit={handleSubmit}
-          className="rounded-3xl border border-white/10 bg-slate-900 p-5 shadow-xl sm:p-8"
+          className="rounded-xl border border-[#2A313B] bg-[#161B22] p-6 sm:p-8 shadow-xl"
         >
-          <div className="mb-7">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-primary">
-              Account settings
-            </p>
-            <h1 className="mt-2 text-3xl font-black">Edit profile</h1>
-            <p className="mt-2 text-sm text-slate-400">
-              Keep your profile information up to date.
+          <div className="mb-6">
+            <h1 className="text-xl font-bold tracking-tight text-[#E6EAF0]">Edit Profile</h1>
+            <p className="mt-1 text-xs text-[#9AA4B2]">
+              Update your personal details and skills showcase.
             </p>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <label className="form-control">
-              <span className="mb-2 text-sm font-semibold text-slate-300">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-medium text-[#9AA4B2]">
                 Age
               </span>
               <input
@@ -143,8 +137,8 @@ const EditProfile = ({ user, setIsEditing }) => {
               />
             </label>
 
-            <label className="form-control">
-              <span className="mb-2 text-sm font-semibold text-slate-300">
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-medium text-[#9AA4B2]">
                 Gender
               </span>
               <select
@@ -154,30 +148,30 @@ const EditProfile = ({ user, setIsEditing }) => {
                 onChange={handleChange}
                 className={inputClass}
               >
-                <option value="" className="bg-slate-900">
+                <option value="" className="bg-[#161B22]">
                   Select gender
                 </option>
-                <option value="Male" className="bg-slate-900">
+                <option value="Male" className="bg-[#161B22]">
                   Male
                 </option>
-                <option value="Female" className="bg-slate-900">
+                <option value="Female" className="bg-[#161B22]">
                   Female
                 </option>
-                <option value="Other" className="bg-slate-900">
+                <option value="Other" className="bg-[#161B22]">
                   Other
                 </option>
               </select>
             </label>
           </div>
 
-          <label className="form-control mt-5">
-            <span className="mb-2 text-sm font-semibold text-slate-300">
+          <label className="block mt-4">
+            <span className="mb-1.5 block text-xs font-medium text-[#9AA4B2]">
               Profile photo
             </span>
-            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-4 transition hover:border-primary">
-              <ImagePlus className="text-primary" />
-              <span className="text-sm text-slate-400">
-                Choose a new profile image
+            <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#2A313B] bg-[#11151B] p-3 transition-colors hover:border-[#4F6BED]">
+              <ImagePlus size={18} className="text-[#4F6BED]" />
+              <span className="text-xs text-[#9AA4B2]">
+                Choose a new profile photo
               </span>
               <input
                 hidden
@@ -189,12 +183,12 @@ const EditProfile = ({ user, setIsEditing }) => {
             </label>
           </label>
 
-          <label className="form-control mt-5">
-            <span className="mb-2 text-sm font-semibold text-slate-300">
+          <label className="block mt-4">
+            <span className="mb-1.5 block text-xs font-medium text-[#9AA4B2]">
               About
             </span>
             <textarea
-              rows={4}
+              rows={3}
               name="about"
               value={formData.about}
               onChange={handleChange}
@@ -203,8 +197,8 @@ const EditProfile = ({ user, setIsEditing }) => {
             />
           </label>
 
-          <label className="form-control mt-5">
-            <span className="mb-2 text-sm font-semibold text-slate-300">
+          <label className="block mt-4">
+            <span className="mb-1.5 block text-xs font-medium text-[#9AA4B2]">
               Skills
             </span>
             <input
@@ -214,34 +208,34 @@ const EditProfile = ({ user, setIsEditing }) => {
               placeholder="React, Node.js, MongoDB"
               className={inputClass}
             />
-            <span className="mt-2 text-xs text-slate-500">
+            <span className="mt-1 block text-[11px] text-[#717C8A]">
               Separate skills with commas.
             </span>
           </label>
 
-          <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row">
+          <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row">
             <button
               type="button"
               onClick={() => setIsEditing("")}
-              className="btn rounded-xl border-white/10 bg-white/5 text-white hover:bg-white/10"
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-[#2A313B] bg-[#11151B] px-4 py-2 text-xs font-medium text-[#E6EAF0] transition-colors hover:bg-[#1C222B]"
             >
-              <X size={17} />
+              <X size={15} />
               Cancel
             </button>
 
             <button
               type="submit"
               disabled={isSaving}
-              className="btn btn-primary flex-1 rounded-xl border-0 font-bold shadow-lg shadow-primary/20"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0] disabled:opacity-50"
             >
               {isSaving ? (
                 <>
-                  <span className="loading loading-spinner loading-sm" />
+                  <span className="loading loading-spinner loading-xs" />
                   Saving...
                 </>
               ) : (
                 <>
-                  <Save size={17} />
+                  <Save size={15} />
                   Save changes
                 </>
               )}
@@ -252,7 +246,7 @@ const EditProfile = ({ user, setIsEditing }) => {
         <aside className="hidden items-center justify-center lg:flex">
           <Card
             user={previewUser}
-            size="h-[min(70vh,38rem)] w-[min(24rem,90vw)]"
+            size="h-[min(65vh,35rem)] w-[min(22rem,90vw)]"
           />
         </aside>
       </section>

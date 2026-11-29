@@ -66,35 +66,35 @@ const JoinRequestModal = ({ project, currentUser, onClose, onSuccess }) => {
 
         {/* Modal Dialog */}
         <Motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 15 }}
+          initial={{ opacity: 0, scale: 0.98, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          transition={{ duration: 0.2 }}
-          className="relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border border-white/10 bg-slate-900 shadow-2xl shadow-black/60"
+          exit={{ opacity: 0, scale: 0.98, y: 10 }}
+          transition={{ duration: 0.15 }}
+          className="relative z-10 w-full max-w-lg overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] shadow-2xl"
         >
           {/* Header */}
-          <div className="flex items-start justify-between border-b border-white/10 px-6 py-5 bg-gradient-to-r from-slate-900 to-slate-800/50">
+          <div className="flex items-start justify-between border-b border-[#2A313B] px-6 py-4 bg-[#11151B]">
             <div>
               <div className="flex items-center gap-2">
-                <span className="flex h-2 w-2 rounded-full bg-primary" />
-                <h2 className="text-lg font-black tracking-tight text-white">Request to Join Team</h2>
+                <span className="flex h-2 w-2 rounded-full bg-[#4F6BED]" />
+                <h2 className="text-sm font-bold tracking-tight text-[#E6EAF0]">Request to Join Team</h2>
               </div>
-              <p className="mt-1 text-xs text-slate-400">
-                Project: <span className="font-semibold text-slate-200">{project.title}</span>
+              <p className="mt-0.5 text-xs text-[#9AA4B2]">
+                Project: <span className="font-semibold text-[#E6EAF0]">{project.title}</span>
               </p>
             </div>
             <button
               onClick={onClose}
-              className="rounded-xl p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+              className="rounded-lg p-1 text-[#717C8A] transition hover:bg-[#1C222B] hover:text-[#E6EAF0]"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="max-h-[75vh] overflow-y-auto p-6 space-y-5">
+          <form onSubmit={handleSubmit} className="max-h-[75vh] overflow-y-auto p-6 space-y-4">
             {/* Role Selection */}
             <div>
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-300">
+              <label className="mb-1 block text-xs font-semibold text-[#9AA4B2]">
                 Select Open Role *
               </label>
               {availableRoles.length > 0 ? (
@@ -103,10 +103,10 @@ const JoinRequestModal = ({ project, currentUser, onClose, onSuccess }) => {
                     value={form.requestedRole}
                     onChange={(e) => setForm((f) => ({ ...f, requestedRole: e.target.value }))}
                     required
-                    className="w-full rounded-xl border border-white/10 bg-slate-800/90 px-4 py-2.5 text-sm text-white focus:border-primary focus:outline-none"
+                    className="w-full rounded-lg border border-[#2A313B] bg-[#11151B] px-3 py-2 text-xs text-[#E6EAF0] focus:border-[#4F6BED] focus:outline-none"
                   >
                     {availableRoles.map((r) => (
-                      <option key={r.roleName} value={r.roleName} className="bg-slate-900">
+                      <option key={r.roleName} value={r.roleName} className="bg-[#161B22]">
                         {r.roleName} ({r.openings} opening{r.openings !== 1 ? "s" : ""})
                       </option>
                     ))}
@@ -205,24 +205,24 @@ const JoinRequestModal = ({ project, currentUser, onClose, onSuccess }) => {
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex items-center gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white"
+                className="flex-1 rounded-lg border border-[#2A313B] bg-[#11151B] py-2 text-xs font-medium text-[#E6EAF0] transition hover:bg-[#1C222B]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-secondary py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition hover:opacity-95 disabled:opacity-50"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#4F6BED] py-2 text-xs font-medium text-white transition hover:bg-[#405BD0] disabled:opacity-50"
               >
                 {submitting ? (
                   <span className="loading loading-spinner loading-xs" />
                 ) : (
                   <>
-                    <Send size={15} />
+                    <Send size={14} />
                     Submit Request
                   </>
                 )}

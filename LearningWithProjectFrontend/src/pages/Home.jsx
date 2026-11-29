@@ -66,14 +66,14 @@ const Home = () => {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-slate-950">
-        <span className="loading loading-spinner loading-lg text-primary" />
+      <div className="flex h-screen items-center justify-center bg-[#0B0D10]">
+        <span className="loading loading-spinner loading-lg text-[#4F6BED]" />
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-slate-950">
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#0B0D10] text-[#E6EAF0]">
       <Navbar />
 
       <div className="flex min-h-0 w-full flex-1">
@@ -81,7 +81,7 @@ const Home = () => {
           <SideBar />
         </aside>
 
-        <main className="h-full min-h-0 min-w-0 flex-1 overflow-hidden">
+        <main className="h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-[#0B0D10]">
           <Outlet />
         </main>
       </div>

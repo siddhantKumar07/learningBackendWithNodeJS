@@ -110,25 +110,25 @@ const MyTasks = () => {
   ];
 
   return (
-    <main className="h-full overflow-y-auto bg-[#080d1d] text-slate-100 pb-16">
+    <main className="h-full overflow-y-auto bg-[#0B0D10] text-[#E6EAF0] pb-16">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 space-y-8">
         {/* Top Header */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/8 pb-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#2A313B] pb-6">
           <div>
             <div className="flex items-center gap-2">
-              <ListTodo size={24} className="text-primary" />
-              <h1 className="text-2xl font-black text-white sm:text-3xl">
+              <ListTodo size={22} className="text-[#4F6BED]" />
+              <h1 className="text-xl font-bold tracking-tight text-[#E6EAF0] sm:text-2xl">
                 My Assigned Tasks
               </h1>
             </div>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-[#9AA4B2] mt-1">
               Consolidated view of all tasks assigned to you across every project you've joined.
             </p>
           </div>
 
           <Link
             to="/projects"
-            className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/10 hover:text-white transition self-start sm:self-auto"
+            className="flex items-center gap-2 rounded-lg border border-[#2A313B] bg-[#11151B] px-3.5 py-1.5 text-xs font-medium text-[#E6EAF0] hover:bg-[#1C222B] transition-colors self-start sm:self-auto"
           >
             <FolderKanban size={14} /> Explore Projects
           </Link>
@@ -136,26 +136,26 @@ const MyTasks = () => {
 
         {/* ─── METRIC CARDS ───────────────────────────────────────────── */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-3xl border border-white/8 bg-slate-900/50 p-5 backdrop-blur-sm">
-            <span className="text-xs font-bold text-slate-400">Total Assigned</span>
-            <p className="mt-1 text-2xl font-black text-white">{stats.total}</p>
+          <div className="rounded-xl border border-[#2A313B] bg-[#161B22] p-4">
+            <span className="text-xs font-medium text-[#9AA4B2]">Total Assigned</span>
+            <p className="mt-1 text-2xl font-bold text-[#E6EAF0]">{stats.total}</p>
           </div>
-          <div className="rounded-3xl border border-white/8 bg-slate-900/50 p-5 backdrop-blur-sm">
-            <span className="text-xs font-bold text-blue-400">In Progress</span>
-            <p className="mt-1 text-2xl font-black text-blue-400">{stats.inProgress}</p>
+          <div className="rounded-xl border border-[#2A313B] bg-[#161B22] p-4">
+            <span className="text-xs font-medium text-[#4F6BED]">In Progress</span>
+            <p className="mt-1 text-2xl font-bold text-[#4F6BED]">{stats.inProgress}</p>
           </div>
-          <div className="rounded-3xl border border-white/8 bg-slate-900/50 p-5 backdrop-blur-sm">
-            <span className="text-xs font-bold text-green-400">Completed</span>
-            <p className="mt-1 text-2xl font-black text-green-400">{stats.completed}</p>
+          <div className="rounded-xl border border-[#2A313B] bg-[#161B22] p-4">
+            <span className="text-xs font-medium text-[#22A06B]">Completed</span>
+            <p className="mt-1 text-2xl font-bold text-[#22A06B]">{stats.completed}</p>
           </div>
-          <div className="rounded-3xl border border-white/8 bg-slate-900/50 p-5 backdrop-blur-sm">
-            <span className="text-xs font-bold text-red-400">Overdue</span>
-            <p className="mt-1 text-2xl font-black text-red-400">{stats.overdue}</p>
+          <div className="rounded-xl border border-[#2A313B] bg-[#161B22] p-4">
+            <span className="text-xs font-medium text-[#D9534D]">Overdue</span>
+            <p className="mt-1 text-2xl font-bold text-[#D9534D]">{stats.overdue}</p>
           </div>
         </div>
 
         {/* ─── TABS & SEARCH BAR ──────────────────────────────────────── */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/8 pb-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#2A313B] pb-4">
           {/* Tabs */}
           <div className="flex flex-wrap items-center gap-2">
             {tabs.map((tab) => {
@@ -164,20 +164,20 @@ const MyTasks = () => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-bold transition ${
+                  className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     isActive
-                      ? "bg-gradient-to-r from-primary to-secondary text-white shadow-lg shadow-primary/20"
-                      : "text-slate-400 hover:bg-white/5 hover:text-white"
+                      ? "bg-[#1C222B] text-[#E6EAF0] border border-[#2A313B]"
+                      : "text-[#9AA4B2] hover:bg-[#161B22] hover:text-[#E6EAF0] border border-transparent"
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                       isActive
-                        ? "bg-white/20 text-white"
+                        ? "bg-[#2A313B] text-[#E6EAF0]"
                         : tab.alert
-                        ? "bg-red-500/20 text-red-400"
-                        : "bg-white/5 text-slate-500"
+                        ? "bg-[#D9534D]/20 text-[#D9534D]"
+                        : "bg-[#161B22] text-[#717C8A]"
                     }`}
                   >
                     {tab.count}

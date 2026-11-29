@@ -100,8 +100,8 @@ const ProjectManage = () => {
 
   if (loading) {
     return (
-      <main className="flex h-full items-center justify-center bg-[#080d1d]">
-        <span className="loading loading-spinner loading-lg text-primary" />
+      <main className="flex h-full items-center justify-center bg-[#0B0D10]">
+        <span className="loading loading-spinner loading-lg text-[#4F6BED]" />
       </main>
     );
   }
@@ -116,18 +116,18 @@ const ProjectManage = () => {
   const memberCount = 1 + nonOwnerMembers.length;
 
   return (
-    <main className="h-full overflow-y-auto bg-[#080d1d] text-slate-100 pb-16">
+    <main className="h-full overflow-y-auto bg-[#0B0D10] text-[#E6EAF0] pb-16">
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-8">
         {/* Top Header */}
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-5">
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#2A313B] pb-5">
           <div>
             <button
               onClick={() => navigate(`/projects/${projectId}`)}
-              className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition"
+              className="mb-2 flex items-center gap-1.5 text-xs font-medium text-[#9AA4B2] hover:text-[#E6EAF0] transition-colors"
             >
               <ArrowLeft size={14} /> Back to Project
             </button>
-            <h1 className="text-2xl font-black text-white sm:text-3xl">Team & Applicant Management</h1>
+            <h1 className="text-xl font-bold tracking-tight text-[#E6EAF0] sm:text-2xl">Team & Applicant Management</h1>
             <p className="text-xs text-slate-400 mt-1">
               Project: <span className="font-semibold text-white">{project.title}</span> • Capacity:{" "}
               <span className="font-semibold text-primary">{memberCount} / {project.teamSize}</span>
@@ -215,7 +215,7 @@ const ProjectManage = () => {
                       <button
                         onClick={() => handleAccept(req._id)}
                         disabled={processingId === req._id || memberCount >= project.teamSize}
-                        className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-primary to-secondary px-4 py-2 text-xs font-bold text-white shadow-lg shadow-primary/25 hover:opacity-95 transition disabled:opacity-50"
+                        className="flex items-center gap-1.5 rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white hover:bg-[#405BD0] transition-colors disabled:opacity-50"
                       >
                         {processingId === req._id ? (
                           <span className="loading loading-spinner loading-xs" />

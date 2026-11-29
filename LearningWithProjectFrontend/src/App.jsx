@@ -1,4 +1,5 @@
 import React from "react";
+import LandingPage from "./pages/LandingPage.jsx";
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
@@ -34,25 +35,29 @@ const App = () => {
 
       <Provider store={store}>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Feed />} />
-            <Route path="projects" element={<ExploreProjects />} />
-            <Route path="projects/create" element={<CreateProject />} />
-            <Route path="projects/:projectId" element={<ProjectDetails />} />
-            <Route path="projects/:projectId/edit" element={<EditProject />} />
-            <Route path="projects/:projectId/manage" element={<ProjectManage />} />
-            <Route path="projects/:projectId/workspace" element={<ProjectWorkspace />}>
+          {/* Public Marketing Landing Page */}
+          <Route path="/" element={<LandingPage />} />
+
+          {/* Authenticated Application Layout */}
+          <Route element={<Home />}>
+            <Route path="/dashboard" element={<Feed />} />
+            <Route path="/projects" element={<ExploreProjects />} />
+            <Route path="/projects/create" element={<CreateProject />} />
+            <Route path="/projects/:projectId" element={<ProjectDetails />} />
+            <Route path="/projects/:projectId/edit" element={<EditProject />} />
+            <Route path="/projects/:projectId/manage" element={<ProjectManage />} />
+            <Route path="/projects/:projectId/workspace" element={<ProjectWorkspace />}>
               <Route index element={<WorkspaceOverview />} />
               <Route path="overview" element={<WorkspaceOverview />} />
               <Route path="team" element={<WorkspaceTeam />} />
               <Route path="chat" element={<WorkspaceChat />} />
               <Route path="tasks" element={<WorkspaceTasks />} />
             </Route>
-            <Route path="my-projects" element={<MyProjects />} />
-            <Route path="my-tasks" element={<MyTasks />} />
-            <Route path="profile" element={<Profile />} />
-            <Route path="connections" element={<Connections />} />
-            <Route path="pendingConnections" element={<PendingConnection />} />
+            <Route path="/my-projects" element={<MyProjects />} />
+            <Route path="/my-tasks" element={<MyTasks />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/connections" element={<Connections />} />
+            <Route path="/pendingConnections" element={<PendingConnection />} />
           </Route>
 
           <Route path="/chat" element={<Chat />}>

@@ -22,10 +22,10 @@ const TechTag = ({ label }) => (
 );
 
 const SectionCard = ({ title, icon: Icon, children }) => (
-  <div className="rounded-3xl border border-white/8 bg-slate-900/50 p-6 backdrop-blur-sm">
-    <div className="mb-4 flex items-center gap-2.5">
-      {Icon && <Icon size={16} className="text-primary" />}
-      <h3 className="text-xs font-black uppercase tracking-wider text-slate-400">{title}</h3>
+  <div className="rounded-xl border border-[#2A313B] bg-[#161B22] p-5">
+    <div className="mb-4 flex items-center gap-2">
+      {Icon && <Icon size={15} className="text-[#4F6BED]" />}
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9AA4B2]">{title}</h3>
     </div>
     {children}
   </div>
@@ -124,8 +124,8 @@ const ProjectDetails = () => {
 
   if (loading) {
     return (
-      <main className="flex h-full items-center justify-center bg-[#080d1d]">
-        <span className="loading loading-spinner loading-lg text-primary" />
+      <main className="flex h-full items-center justify-center bg-[#0B0D10]">
+        <span className="loading loading-spinner loading-lg text-[#4F6BED]" />
       </main>
     );
   }
@@ -144,19 +144,19 @@ const ProjectDetails = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/projects/${projectId}/workspace`}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-secondary px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-primary/25 transition hover:opacity-95"
+            className="flex items-center gap-2 rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0]"
           >
             <Sparkles size={14} /> Open Team Workspace
           </Link>
           <Link
             to={`/projects/${projectId}/manage`}
-            className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-bold text-slate-200 transition hover:bg-white/10 hover:text-white"
+            className="flex items-center gap-2 rounded-lg border border-[#2A313B] bg-[#11151B] px-3.5 py-2 text-xs font-medium text-[#E6EAF0] transition-colors hover:bg-[#1C222B]"
           >
             <Settings size={14} /> Manage Requests
           </Link>
           <Link
             to={`/projects/${projectId}/edit`}
-            className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-bold text-slate-200 transition hover:bg-white/10 hover:text-white"
+            className="flex items-center gap-2 rounded-lg border border-[#2A313B] bg-[#11151B] px-3.5 py-2 text-xs font-medium text-[#E6EAF0] transition-colors hover:bg-[#1C222B]"
           >
             <Edit size={14} /> Edit
           </Link>
@@ -169,11 +169,11 @@ const ProjectDetails = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={`/projects/${projectId}/workspace`}
-            className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-secondary px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-primary/25 transition hover:opacity-95"
+            className="flex items-center gap-2 rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0]"
           >
             <Sparkles size={14} /> Open Team Workspace
           </Link>
-          <span className="flex items-center gap-1.5 rounded-2xl border border-green-500/30 bg-green-500/10 px-3.5 py-2 text-xs font-bold text-green-400">
+          <span className="flex items-center gap-1.5 rounded-lg border border-[#22A06B]/30 bg-[#22A06B]/15 px-3 py-1.5 text-xs font-medium text-[#22A06B]">
             <CheckCircle size={14} /> Member
           </span>
           <button
@@ -231,18 +231,18 @@ const ProjectDetails = () => {
     return (
       <button
         onClick={() => setShowJoinModal(true)}
-        className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-primary to-secondary px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-primary/25 transition hover:opacity-95"
+        className="flex items-center gap-2 rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0]"
       >
-        <UserPlus size={15} />
+        <UserPlus size={14} />
         Request to Join Team
       </button>
     );
   };
 
   return (
-    <main className="h-full overflow-y-auto bg-[#080d1d] text-slate-100 pb-16">
+    <main className="h-full overflow-y-auto bg-[#0B0D10] text-[#E6EAF0] pb-16">
       {/* Cover Image Banner */}
-      <div className="relative h-56 w-full overflow-hidden bg-slate-900 sm:h-72">
+      <div className="relative h-56 w-full overflow-hidden bg-[#11151B] sm:h-72">
         {project.coverImage ? (
           <img
             src={project.coverImage}
@@ -250,17 +250,17 @@ const ProjectDetails = () => {
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-            <Code2 size={64} className="text-slate-700" />
+          <div className="flex h-full w-full items-center justify-center bg-[#11151B]">
+            <Code2 size={48} className="text-[#2A313B]" />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#080d1d] via-[#080d1d]/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D10] via-[#0B0D10]/40 to-transparent" />
 
         {/* Top Floating Controls */}
         <div className="absolute left-4 top-4 z-10 flex items-center gap-2">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-1.5 rounded-2xl bg-slate-950/80 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-md transition hover:bg-slate-900 shadow-lg"
+            className="flex items-center gap-1.5 rounded-lg border border-[#2A313B] bg-[#161B22]/90 px-3 py-1.5 text-xs font-medium text-[#E6EAF0] backdrop-blur-md transition-colors hover:bg-[#1C222B]"
           >
             <ArrowLeft size={14} /> Back
           </button>
@@ -270,7 +270,7 @@ const ProjectDetails = () => {
           <button
             onClick={handleBookmark}
             disabled={bookmarkLoading}
-            className="flex items-center gap-1.5 rounded-2xl bg-slate-950/80 p-2.5 text-slate-300 backdrop-blur-md transition hover:text-primary shadow-lg"
+            className="flex items-center gap-1.5 rounded-lg border border-[#2A313B] bg-[#161B22]/90 p-2 text-[#9AA4B2] backdrop-blur-md transition-colors hover:text-[#4F6BED]"
             title={isBookmarked ? "Remove Bookmark" : "Save Project"}
           >
             {isBookmarked ? (
@@ -561,9 +561,9 @@ const ProjectDetails = () => {
                       {memberCount} / {project.teamSize}
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-[#11151B] overflow-hidden border border-[#2A313B]">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-primary to-secondary transition-all"
+                      className="h-full rounded-full bg-[#4F6BED] transition-all"
                       style={{
                         width: `${Math.min((memberCount / project.teamSize) * 100, 100)}%`,
                       }}

@@ -65,55 +65,58 @@ transition: Flip,
     }
   };
   return (
-    <div className="bg-gray-100 text-black min-h-[90vh] flex justify-center items-center p-6">
+    <div className="bg-[#0B0D10] text-[#E6EAF0] min-h-[90vh] flex justify-center items-center p-6">
       <form
         onSubmit={handleSubmit}
-        className="bg-white w-full max-w-lg rounded-3xl shadow-xl p-8 space-y-6"
+        className="bg-[#161B22] border border-[#2A313B] w-full max-w-md rounded-xl shadow-xl p-6 sm:p-8 space-y-4"
       >
-        <h1 className="text-3xl font-bold text-center">Change Password</h1>
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-[#E6EAF0]">Change Password</h1>
+          <p className="mt-1 text-xs text-[#9AA4B2]">Update your password to keep your account secure.</p>
+        </div>
 
         <div>
-          <label className="block mb-2 font-medium">Old Password</label>
+          <label className="block mb-1.5 text-xs font-medium text-[#9AA4B2]">Old Password</label>
 
           <input
             type="password"
             name="oldPassword"
-            value={updatePass.oldPassword}
+            value={updatePass.oldPassword || ""}
             onChange={handleChange}
             placeholder="Enter old password"
-            className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-lg border border-[#2A313B] bg-[#11151B] px-3.5 py-2 text-xs text-[#E6EAF0] placeholder:text-[#717C8A] focus:border-[#4F6BED] focus:outline-none"
             required
           />
         </div>
 
         <div>
-          <label className="block mb-2 font-medium">New Password</label>
+          <label className="block mb-1.5 text-xs font-medium text-[#9AA4B2]">New Password</label>
 
           <input
             type="password"
             name="newPassword"
-            value={updatePass.newPassword}
+            value={updatePass.newPassword || ""}
             onChange={handleChange}
             placeholder="Enter new password"
-            className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full rounded-lg border border-[#2A313B] bg-[#11151B] px-3.5 py-2 text-xs text-[#E6EAF0] placeholder:text-[#717C8A] focus:border-[#4F6BED] focus:outline-none"
             required
           />
         </div>
 
-        <div className="flex gap-4">
-          <button
-            type="submit"
-            className=" cursor-pointer flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg transition"
-          >
-            Update Password
-          </button>
-
+        <div className="flex gap-3 pt-2">
           <button
             type="button"
             onClick={() => setIsEditing(null)}
-            className="cursor-pointer flex-1 bg-gray-300 hover:bg-gray-400 py-3 rounded-lg transition"
+            className="cursor-pointer flex-1 rounded-lg border border-[#2A313B] bg-[#11151B] hover:bg-[#1C222B] text-[#E6EAF0] py-2 text-xs font-medium transition-colors"
           >
             Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="cursor-pointer flex-1 rounded-lg bg-[#4F6BED] hover:bg-[#405BD0] text-white py-2 text-xs font-medium transition-colors"
+          >
+            Update Password
           </button>
         </div>
       </form>

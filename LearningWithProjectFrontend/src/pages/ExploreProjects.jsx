@@ -150,20 +150,20 @@ const ExploreProjects = () => {
   const hasActiveFilters = !!(selectedCategory || selectedStatus || collaboratorsOnly || debouncedSearch);
 
   return (
-    <main className="h-full overflow-y-auto bg-[#080d1d] text-slate-100">
+    <main className="h-full overflow-y-auto bg-[#0B0D10] text-[#E6EAF0]">
       {/* Top Banner / Navigation */}
-      <div className="sticky top-0 z-20 border-b border-white/5 bg-[#080d1d]/90 px-4 py-4 backdrop-blur-xl sm:px-8">
+      <div className="sticky top-0 z-20 border-b border-[#2A313B] bg-[#0B0D10]/95 px-4 py-3.5 backdrop-blur-md sm:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <div className="rounded-2xl bg-gradient-to-br from-primary to-secondary p-2.5 text-white shadow-lg shadow-primary/20">
-                <Layers size={22} />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="rounded-lg border border-[#2A313B] bg-[#161B22] p-2 text-[#4F6BED]">
+                <Layers size={18} />
               </div>
               <div>
-                <h1 className="text-xl font-black tracking-tight text-white sm:text-2xl">
+                <h1 className="text-base font-bold tracking-tight text-[#E6EAF0]">
                   Explore Projects
                 </h1>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#9AA4B2]">
                   Discover developer projects, team collaborations, and open roles
                 </p>
               </div>
@@ -172,37 +172,37 @@ const ExploreProjects = () => {
             <div className="flex items-center gap-2">
               <Link
                 to="/my-projects"
-                className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white"
+                className="flex items-center gap-1.5 rounded-lg border border-[#2A313B] bg-[#11151B] px-3.5 py-1.5 text-xs font-medium text-[#E6EAF0] transition-colors hover:bg-[#1C222B]"
               >
                 My Projects
               </Link>
               <Link
                 to="/projects/create"
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary to-secondary px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/25 transition hover:opacity-95"
+                className="flex items-center gap-1.5 rounded-lg bg-[#4F6BED] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#405BD0]"
               >
-                <Plus size={16} />
+                <Plus size={14} />
                 Create Project
               </Link>
             </div>
           </div>
 
           {/* Search Bar & Controls */}
-          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
             {/* Search Input */}
             <div className="relative flex-1">
-              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#717C8A]" />
               <input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search projects by name, description, tech stack, roles..."
-                className="w-full rounded-2xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-9 text-sm text-white placeholder:text-slate-500 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/40 transition"
+                className="w-full rounded-lg border border-[#2A313B] bg-[#11151B] py-1.5 pl-9 pr-8 text-xs text-[#E6EAF0] placeholder:text-[#717C8A] focus:border-[#4F6BED] focus:outline-none transition-colors"
               />
               {searchInput && (
                 <button
                   onClick={() => setSearchInput("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#717C8A] hover:text-[#E6EAF0]"
                 >
-                  <X size={15} />
+                  <X size={13} />
                 </button>
               )}
             </div>
@@ -212,10 +212,10 @@ const ExploreProjects = () => {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="rounded-2xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-200 focus:border-primary focus:outline-none cursor-pointer"
+                className="rounded-lg border border-[#2A313B] bg-[#11151B] px-3 py-1.5 text-xs text-[#E6EAF0] focus:border-[#4F6BED] focus:outline-none cursor-pointer"
               >
                 {SORTS.map((s) => (
-                  <option key={s.value} value={s.value} className="bg-slate-900 text-white">
+                  <option key={s.value} value={s.value} className="bg-[#161B22] text-[#E6EAF0]">
                     {s.label}
                   </option>
                 ))}
@@ -223,16 +223,16 @@ const ExploreProjects = () => {
 
               <button
                 onClick={() => setShowFilters((v) => !v)}
-                className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                   showFilters || hasActiveFilters
-                    ? "border-primary/50 bg-primary/15 text-primary shadow-sm"
-                    : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
+                    ? "border-[#4F6BED] bg-[#4F6BED]/10 text-[#4F6BED]"
+                    : "border-[#2A313B] bg-[#11151B] text-[#9AA4B2] hover:bg-[#1C222B] hover:text-[#E6EAF0]"
                 }`}
               >
-                <SlidersHorizontal size={15} />
+                <SlidersHorizontal size={13} />
                 <span>Filters</span>
                 {hasActiveFilters && (
-                  <span className="flex h-2 w-2 rounded-full bg-primary" />
+                  <span className="flex h-1.5 w-1.5 rounded-full bg-[#4F6BED]" />
                 )}
               </button>
             </div>
@@ -245,40 +245,40 @@ const ExploreProjects = () => {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.2 }}
-                className="mt-3 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-xl"
+                transition={{ duration: 0.15 }}
+                className="mt-2.5 overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] p-4 shadow-lg"
               >
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {/* Category Filter */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <label className="mb-1 block text-[11px] font-semibold text-[#9AA4B2]">
                       Category
                     </label>
                     <select
                       value={selectedCategory}
                       onChange={(e) => setSelectedCategory(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-slate-800 px-3 py-2 text-sm text-white focus:outline-none"
+                      className="w-full rounded-lg border border-[#2A313B] bg-[#11151B] px-2.5 py-1.5 text-xs text-[#E6EAF0] focus:outline-none focus:border-[#4F6BED]"
                     >
-                      <option value="" className="bg-slate-900">All Categories</option>
+                      <option value="" className="bg-[#161B22]">All Categories</option>
                       {CATEGORIES.map((c) => (
-                        <option key={c} value={c} className="bg-slate-900">{c}</option>
+                        <option key={c} value={c} className="bg-[#161B22]">{c}</option>
                       ))}
                     </select>
                   </div>
 
                   {/* Status Filter */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <label className="mb-1 block text-[11px] font-semibold text-[#9AA4B2]">
                       Project Status
                     </label>
                     <select
                       value={selectedStatus}
                       onChange={(e) => setSelectedStatus(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-slate-800 px-3 py-2 text-sm text-white focus:outline-none"
+                      className="w-full rounded-lg border border-[#2A313B] bg-[#11151B] px-2.5 py-1.5 text-xs text-[#E6EAF0] focus:outline-none focus:border-[#4F6BED]"
                     >
-                      <option value="" className="bg-slate-900">All Statuses</option>
+                      <option value="" className="bg-[#161B22]">All Statuses</option>
                       {STATUSES.map((s) => (
-                        <option key={s} value={s} className="bg-slate-900">{s}</option>
+                        <option key={s} value={s} className="bg-[#161B22]">{s}</option>
                       ))}
                     </select>
                   </div>
@@ -290,9 +290,9 @@ const ExploreProjects = () => {
                         type="checkbox"
                         checked={collaboratorsOnly}
                         onChange={(e) => setCollaboratorsOnly(e.target.checked)}
-                        className="checkbox checkbox-primary checkbox-sm"
+                        className="checkbox checkbox-primary checkbox-sm border-[#2A313B]"
                       />
-                      <span className="text-sm font-medium text-slate-300">
+                      <span className="text-xs font-medium text-[#E6EAF0]">
                         Open for Collaborators Only
                       </span>
                     </label>
@@ -302,7 +302,7 @@ const ExploreProjects = () => {
                   <div className="flex items-end justify-end">
                     <button
                       onClick={handleResetFilters}
-                      className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-400 transition hover:bg-white/10 hover:text-white"
+                      className="flex items-center gap-1.5 rounded-lg border border-[#2A313B] bg-[#11151B] px-3.5 py-1.5 text-xs font-medium text-[#9AA4B2] transition-colors hover:bg-[#1C222B] hover:text-[#E6EAF0]"
                     >
                       <RefreshCw size={13} />
                       Reset Filters
@@ -320,9 +320,9 @@ const ExploreProjects = () => {
         {!hasActiveFilters && recommended?.length > 0 && (
           <section className="space-y-4">
             <div className="flex items-center gap-2">
-              <Sparkles size={18} className="text-primary" />
-              <h2 className="text-base font-black text-white">Recommended for Your Skills</h2>
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+              <Sparkles size={16} className="text-[#4F6BED]" />
+              <h2 className="text-sm font-semibold tracking-tight text-[#E6EAF0]">Recommended for Your Skills</h2>
+              <span className="rounded-full bg-[#4F6BED]/10 px-2 py-0.5 text-[10px] font-medium text-[#4F6BED]">
                 Skill Match
               </span>
             </div>
@@ -344,9 +344,9 @@ const ExploreProjects = () => {
         {/* Main Explore Feed */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-black text-white">
+            <h2 className="text-sm font-semibold tracking-tight text-[#E6EAF0]">
               {hasActiveFilters ? "Filtered Projects" : "All Projects"}
-              <span className="ml-2 text-xs font-normal text-slate-400">
+              <span className="ml-2 text-xs font-normal text-[#9AA4B2]">
                 ({total} available)
               </span>
             </h2>
@@ -382,14 +382,14 @@ const ExploreProjects = () => {
                   <button
                     onClick={handleLoadMore}
                     disabled={isFetching}
-                    className="flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-900 px-6 py-3 text-sm font-semibold text-slate-300 shadow-lg transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+                    className="flex items-center gap-2 rounded-lg border border-[#2A313B] bg-[#161B22] px-5 py-2 text-xs font-medium text-[#E6EAF0] transition-colors hover:bg-[#1C222B] disabled:opacity-50"
                   >
                     {isFetching ? (
                       <span className="loading loading-spinner loading-sm" />
                     ) : (
                       <>
                         Load More Projects
-                        <ChevronDown size={16} />
+                        <ChevronDown size={14} />
                       </>
                     )}
                   </button>
@@ -397,7 +397,7 @@ const ExploreProjects = () => {
               )}
 
               {!hasMore && exploreFeed.length > 0 && (
-                <p className="mt-8 text-center text-xs text-slate-500 pb-8">
+                <p className="mt-8 text-center text-xs text-[#717C8A] pb-8">
                   You've reached the end of the project feed ({total} projects)
                 </p>
               )}
