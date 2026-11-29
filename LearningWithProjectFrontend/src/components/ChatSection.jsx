@@ -78,13 +78,31 @@ const ChatSection = () => {
     const chatSocket = createConnection();
     socketRef.current = chatSocket;
 
-    chatSocket.emit("joinChat", {
-      senderId: sender._id,
-      receiverId: receiver._id,
-    });
+    const joinRoom = () => {
+      chatSocket.emit("joinChat", {
+        senderId: String(sender._id),
+        receiverId: String(receiver._id),
+      });
+    };
+
+    if (chatSocket.connected) {
+      joinRoom();
+    } else {
+      chatSocket.on("connect", joinRoom);
+    }
 
     const handleReceiveMessage = (data) => {
-      setStoreMessage((previous) => [...previous, data]);
+      setStoreMessage((previous) => {
+        // Prevent duplicate appending
+        const isDuplicate = previous.some(
+          (m) =>
+            String(m.senderId) === String(data.senderId) &&
+            m.message === data.message &&
+            Math.abs(new Date(m.timestamp || 0) - new Date(data.timestamp || 0)) < 3000
+        );
+        if (isDuplicate) return previous;
+        return [...previous, data];
+      });
     };
 
     chatSocket.on("receiveMessage", handleReceiveMessage);
@@ -161,15 +179,19 @@ const ChatSection = () => {
         attachment = response.data.attachment;
       }
 
-      socketRef.current.emit("sendMessage", {
+      const outgoingMessage = {
         senderName: sender.firstName,
-        senderId: sender._id,
+        senderId: String(sender._id),
         senderPhotoUrl: sender.photoUrl,
-        receiverId: receiver._id,
+        receiverId: String(receiver._id),
         receiverName: receiver.firstName,
         message: newMessage.trim(),
         attachment,
-      });
+        timestamp: new Date().toISOString(),
+      };
+
+      setStoreMessage((prev) => [...prev, outgoingMessage]);
+      socketRef.current?.emit("sendMessage", outgoingMessage);
 
       setNewMessage("");
       setSelectedFile(null);

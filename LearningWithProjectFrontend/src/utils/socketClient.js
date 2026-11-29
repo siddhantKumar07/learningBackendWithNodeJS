@@ -8,7 +8,10 @@ const listeners = new Set();
 export const createConnection = () =>
   io(base_url, {
     withCredentials: true,
-    transports: ["websocket"],
+    transports: ["polling", "websocket"],
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 1000,
   });
 
 export const getSocket = () => {
@@ -16,11 +19,23 @@ export const getSocket = () => {
     presenceSocket = createConnection();
 
     presenceSocket.on("presence:update", (userIds) => {
-      onlineUsers = userIds.map(String);
+      onlineUsers = (userIds || []).map(String);
 
       listeners.forEach((listener) => {
         listener(onlineUsers);
       });
+    });
+
+    presenceSocket.on("connect", () => {
+      console.log("Socket connected successfully:", presenceSocket.id);
+    });
+
+    presenceSocket.on("disconnect", (reason) => {
+      console.log("Socket disconnected:", reason);
+    });
+
+    presenceSocket.on("connect_error", (err) => {
+      console.warn("Socket connection error:", err.message);
     });
   }
   return presenceSocket;
@@ -30,7 +45,15 @@ export const startPresence = (userId) => {
   if (!userId) return;
 
   const socket = getSocket();
-  socket.emit("registerPresence", String(userId));
+  const register = () => {
+    socket.emit("registerPresence", String(userId));
+  };
+
+  if (socket.connected) {
+    register();
+  } else {
+    socket.on("connect", register);
+  }
 };
 
 export const subscribeToPresence = (listener) => {

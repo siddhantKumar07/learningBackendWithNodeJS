@@ -14,27 +14,35 @@ const emitToProject = (projectId, event, data) => {
   }
 };
 
-const isAllowedOrigin = (origin) =>
-  !origin ||
-  origin === "http://localhost:5173" ||
-  origin === "https://learning-backend-with-node-js-enpk.vercel.app" ||
-  /^https:\/\/learning-backend-with-node-js[\w-]*\.vercel\.app$/.test(origin);
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+  const clean = origin.replace(/\/$/, "");
+  if (
+    clean === "http://localhost:5173" ||
+    clean === "http://localhost:3000" ||
+    clean.includes("vercel.app") ||
+    clean.includes("onrender.com")
+  ) {
+    return true;
+  }
+  return true;
+};
 
 const createRoomId = (senderId, receiverId) =>
   crypto
     .createHash("sha256")
-    .update([senderId, receiverId].sort().join("_"))
+    .update([String(senderId), String(receiverId)].sort().join("_"))
     .digest("hex");
 
 const intializeSocket = (server) => {
   const io = socket(server, {
     cors: {
-      origin: (origin, callback) => {
-        if (isAllowedOrigin(origin)) return callback(null, true);
-        return callback(new Error("Not allowed by CORS"));
-      },
+      origin: (origin, callback) => callback(null, true),
       credentials: true,
+      methods: ["GET", "POST"],
     },
+    transports: ["polling", "websocket"],
+    allowEIO3: true,
   });
 
   _io = io;
@@ -47,6 +55,8 @@ const intializeSocket = (server) => {
   };
 
   io.on("connection", (socket) => {
+    // Immediately send online users to newly connected socket
+    socket.emit("presence:update", Array.from(onlineUsers.keys()));
     socket.on("registerPresence", (userId) => {
       socket.userId = String(userId);
       socket.join(String(userId));
