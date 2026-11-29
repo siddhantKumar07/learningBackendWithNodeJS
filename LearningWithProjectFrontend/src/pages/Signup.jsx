@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Bounce, ToastContainer, toast } from "react-toastify";
 import { Link, useNavigate } from "react-router-dom";
 import { base_url } from "../utils/constants.js";
+import validator from "validator";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -19,6 +20,36 @@ const Signup = () => {
     skills: "",
     about: "",
   });
+ const validateData =(emailId, password, age) => {
+ 
+  if(!validator.isEmail(emailId)){
+    toast.error("Please enter a valid email address", {
+      position: "top-right",
+      autoClose: 2000,
+      transition: Bounce,
+    });
+    return false;
+  }
+
+  if(!validator.isStrongPassword(password, {minLength: 8, minLowercase: 1, minUppercase: 1, minNumbers: 1, minSymbols: 1})){
+    toast.error("Password must be at least 8 characters long and contain at least one lowercase letter, one uppercase letter, one number, and one symbol", {
+      position: "top-right",
+      autoClose: 2000,
+      transition: Bounce,
+    });
+    return false;
+  }
+
+  if(!validator.isInt(age, {min: 13, max: 120})){
+    toast.error("Age must be a number between 13 and 120", {
+      position: "top-right",
+      autoClose: 2000,
+      transition: Bounce,
+    });
+    return false;
+  }
+  return true;
+}
 
   const handleChange = (e) => {
     const { name, value, type, files } = e.target;
@@ -32,6 +63,11 @@ const Signup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
+ 
+    if (!validateData(data.emailId, data.password, data.age)) {
+      setIsLoading(false);
+      return;
+    }
 
     const checkedData = {
       ...data,
