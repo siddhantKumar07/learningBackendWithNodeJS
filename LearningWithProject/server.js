@@ -1,7 +1,7 @@
 const app = require("./src/app")
 const connectDB = require("./src/config/db");
 const http = require("http");
-const intializeSocket = require("./src/utils/socket");
+const { intializeSocket } = require("./src/utils/socket");
 const server = http.createServer(app);
 
 intializeSocket(server);

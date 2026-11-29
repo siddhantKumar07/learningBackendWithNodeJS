@@ -12,6 +12,10 @@ import {
   Search,
   User,
   X,
+  Layers,
+  FolderKanban,
+  ListTodo,
+  Check,
 } from "lucide-react";
 import { base_url } from "../utils/constants.js";
 import { removeUser } from "../utils/userSlice.js";
@@ -26,6 +30,12 @@ import {
 } from "../utils/socketClient";
 import { addUnreadMessage } from "../utils/unreadMessageSlice.js";
 import { updateChatPreview } from "../utils/chatPreviewSlice.js";
+import {
+  setNotifications,
+  addNotification,
+  markAllRead,
+  clearNotifications,
+} from "../utils/notificationSlice.js";
 import toast from "react-hot-toast";
 
 const showMessageToast = (navigate, message, senderId) => {
@@ -89,15 +99,35 @@ const Navbar = () => {
   const location = useLocation();
   const loggedInData = useSelector((store) => store.user);
   const [open, setOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [requestingUserId, setRequestingUserId] = useState(null);
   const allUsers = useSelector((store) => store.allUsers);
   const unread = useSelector((store) => store.unread || {});
+  const notifications = useSelector((store) => store.notifications?.items || []);
+  const notifUnreadCount = useSelector((store) => store.notifications?.unreadCount || 0);
   const unreadTotal = Object.values(unread).reduce(
     (total, count) => total + count,
     0,
   );
+
+  useEffect(() => {
+    if (!loggedInData?._id) return;
+
+    const fetchNotifications = async () => {
+      try {
+        const { data } = await axios.get(`${base_url}/notifications`, {
+          withCredentials: true,
+        });
+        dispatch(setNotifications(data));
+      } catch (err) {
+        console.error("Failed to fetch notifications:", err.message);
+      }
+    };
+
+    fetchNotifications();
+  }, [loggedInData?._id, dispatch]);
 
   useEffect(() => {
     if (!loggedInData?._id) return;
@@ -129,10 +159,95 @@ const Navbar = () => {
       }
     };
 
+    const handleProjectJoinRequest = (data) => {
+      if (data.notification) {
+        dispatch(addNotification(data.notification));
+      }
+      toast.custom(() => (
+        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#151e34] p-3 text-white shadow-2xl">
+          <span className="flex h-2 w-2 rounded-full bg-primary" />
+          <div className="text-xs">
+            <p className="font-bold">{data.applicantName} requested to join</p>
+            <p className="text-slate-400">{data.projectTitle}</p>
+          </div>
+        </div>
+      ), { duration: 5000 });
+    };
+
+    const handleProjectRequestAccepted = (data) => {
+      if (data.notification) {
+        dispatch(addNotification(data.notification));
+      }
+      toast.success(`You were accepted into "${data.projectTitle}"!`, { duration: 5000 });
+    };
+
+    const handleProjectRequestRejected = (data) => {
+      if (data.notification) {
+        dispatch(addNotification(data.notification));
+      }
+      toast.error(`Your request to join "${data.projectTitle}" was not accepted.`, { duration: 5000 });
+    };
+
+    const handleWorkspaceMessage = (data) => {
+      // Only show notification if the user is NOT currently viewing that project's chat
+      const currentPath = window.location.pathname;
+      const inThatChat =
+        currentPath.includes(`/workspace/chat`) &&
+        currentPath.includes(data.projectId);
+      if (!inThatChat) {
+        if (data.notification) {
+          dispatch(addNotification(data.notification));
+        }
+        dispatch(
+          addUnreadMessage({
+            senderId: `project_${data.projectId}`,
+            message: data.message,
+          }),
+        );
+        toast.custom(
+          (t) => (
+            <div
+              onClick={() => {
+                toast.dismiss(t.id);
+                navigate(`/projects/${data.projectId}/workspace/chat`);
+              }}
+              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[#151e34] p-3 text-white shadow-2xl cursor-pointer hover:border-primary/50 transition"
+            >
+              <img
+                src={data.senderPhoto || "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"}
+                alt={data.senderName}
+                className="h-9 w-9 rounded-full object-cover ring-1 ring-primary/40 flex-shrink-0"
+                onError={(e) => {
+                  e.currentTarget.src =
+                    "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
+                }}
+              />
+              <div className="text-xs min-w-0">
+                <p className="font-bold text-white truncate">
+                  {data.senderName}{" "}
+                  <span className="text-primary font-normal">in #{data.projectTitle}</span>
+                </p>
+                <p className="text-slate-400 truncate max-w-48">{data.message}</p>
+              </div>
+            </div>
+          ),
+          { duration: 5000 },
+        );
+      }
+    };
+
     notificationSocket.on("newMessageNotification", handleNotification);
+    notificationSocket.on("project:joinRequest", handleProjectJoinRequest);
+    notificationSocket.on("project:requestAccepted", handleProjectRequestAccepted);
+    notificationSocket.on("project:requestRejected", handleProjectRequestRejected);
+    notificationSocket.on("workspace:newMessage", handleWorkspaceMessage);
 
     return () => {
       notificationSocket.off("newMessageNotification", handleNotification);
+      notificationSocket.off("project:joinRequest", handleProjectJoinRequest);
+      notificationSocket.off("project:requestAccepted", handleProjectRequestAccepted);
+      notificationSocket.off("project:requestRejected", handleProjectRequestRejected);
+      notificationSocket.off("workspace:newMessage", handleWorkspaceMessage);
       notificationSocket.disconnect();
     };
   }, [loggedInData?._id, dispatch, navigate]);
@@ -150,7 +265,17 @@ const Navbar = () => {
       dispatch(removeUser());
       dispatch(clearFeed());
       dispatch(clearAllUsers());
+      dispatch(clearNotifications());
       navigate("/login");
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await axios.patch(`${base_url}/notifications/read-all`, {}, { withCredentials: true });
+      dispatch(markAllRead());
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -225,6 +350,22 @@ const Navbar = () => {
             aria-current={isDiscoverActive ? "page" : undefined}
           >
             Discover
+          </Link>
+
+          <Link
+            to="/projects"
+            className={`${navClass(location.pathname.startsWith("/projects"))} hidden md:flex`}
+          >
+            <Layers size={18} />
+            Projects
+          </Link>
+
+          <Link
+            to="/my-tasks"
+            className={`${navClass(location.pathname === "/my-tasks")} hidden lg:flex`}
+          >
+            <ListTodo size={18} />
+            My Tasks
           </Link>
 
           <Link
@@ -342,12 +483,102 @@ const Navbar = () => {
             </span>
           </p>
 
-          <button
-            aria-label="Notifications"
-            className="hidden rounded-xl p-2 text-slate-300 transition hover:bg-white/10 hover:text-white sm:block"
-          >
-            <Bell size={20} />
-          </button>
+          {/* Notifications Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setNotifOpen((v) => !v)}
+              aria-label="Notifications"
+              className="relative rounded-xl p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"
+            >
+              <Bell size={20} />
+              {notifUnreadCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-black text-white shadow-lg animate-pulse">
+                  {notifUnreadCount > 9 ? "9+" : notifUnreadCount}
+                </span>
+              )}
+            </button>
+
+            {notifOpen && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Close notifications"
+                  onClick={() => setNotifOpen(false)}
+                  className="fixed inset-0 z-40 h-full w-full cursor-default"
+                />
+                <div className="absolute right-0 top-12 z-50 w-80 sm:w-96 overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-2xl shadow-black/50">
+                  <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 bg-slate-950/50">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm text-white">Notifications</span>
+                      {notifUnreadCount > 0 && (
+                        <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary">
+                          {notifUnreadCount} new
+                        </span>
+                      )}
+                    </div>
+                    {notifUnreadCount > 0 && (
+                      <button
+                        onClick={handleMarkAllRead}
+                        className="text-xs font-semibold text-primary hover:underline"
+                      >
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="max-h-80 overflow-y-auto divide-y divide-white/5">
+                    {notifications.length === 0 ? (
+                      <p className="p-6 text-center text-xs text-slate-400">
+                        No notifications yet
+                      </p>
+                    ) : (
+                      notifications.slice(0, 15).map((n) => (
+                        <div
+                          key={n._id}
+                          onClick={() => {
+                            setNotifOpen(false);
+                            if (n.type === "WORKSPACE_MESSAGE" && n.project?._id) {
+                              navigate(`/projects/${n.project._id}/workspace/chat`);
+                            } else if (n.type?.startsWith("TASK_") && n.project?._id) {
+                              navigate(`/projects/${n.project._id}/workspace/tasks`);
+                            } else if (n.project?._id) {
+                              navigate(`/projects/${n.project._id}`);
+                            } else {
+                              navigate("/my-projects");
+                            }
+                          }}
+                          className={`flex items-start gap-3 p-3.5 transition cursor-pointer hover:bg-white/5 ${
+                            !n.read ? "bg-primary/5" : ""
+                          }`}
+                        >
+                          <img
+                            src={n.sender?.photoUrl || n.project?.coverImage}
+                            alt=""
+                            className="h-9 w-9 rounded-full object-cover shrink-0 ring-1 ring-white/10"
+                            onError={(e) => {
+                              e.currentTarget.src =
+                                "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
+                            }}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs text-slate-200 leading-snug">
+                              {n.message}
+                            </p>
+                            <span className="text-[10px] text-slate-500 mt-1 block">
+                              {new Date(n.createdAt).toLocaleDateString()}
+                            </span>
+                          </div>
+                          {!n.read && (
+                            <span className="h-2 w-2 rounded-full bg-primary shrink-0 mt-1.5" />
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
 
           <div className="relative">
             <button
@@ -407,6 +638,24 @@ const Navbar = () => {
                     >
                       <User size={18} />
                       Profile
+                    </Link>
+
+                    <Link
+                      to="/my-projects"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                    >
+                      <FolderKanban size={18} />
+                      My Projects
+                    </Link>
+
+                    <Link
+                      to="/my-tasks"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                    >
+                      <ListTodo size={18} />
+                      My Tasks
                     </Link>
 
                     <Link

@@ -11,9 +11,7 @@ export const createConnection = () =>
     transports: ["websocket"],
   });
 
-export const startPresence = (userId) => {
-  if (!userId) return;
-
+export const getSocket = () => {
   if (!presenceSocket) {
     presenceSocket = createConnection();
 
@@ -25,8 +23,14 @@ export const startPresence = (userId) => {
       });
     });
   }
+  return presenceSocket;
+};
 
-  presenceSocket.emit("registerPresence", String(userId));
+export const startPresence = (userId) => {
+  if (!userId) return;
+
+  const socket = getSocket();
+  socket.emit("registerPresence", String(userId));
 };
 
 export const subscribeToPresence = (listener) => {

@@ -14,6 +14,18 @@ import { ToastContainer, Bounce } from "react-toastify";
 import Connections from "./pages/Connection.jsx";
 import DescChat from "./components/DescChat.jsx";
 import { Toaster } from "react-hot-toast";
+import ExploreProjects from "./pages/ExploreProjects.jsx";
+import CreateProject from "./pages/CreateProject.jsx";
+import ProjectDetails from "./pages/ProjectDetails.jsx";
+import EditProject from "./pages/EditProject.jsx";
+import ProjectManage from "./pages/ProjectManage.jsx";
+import MyProjects from "./pages/MyProjects.jsx";
+import ProjectWorkspace from "./pages/ProjectWorkspace.jsx";
+import WorkspaceOverview from "./components/workspace/WorkspaceOverview.jsx";
+import WorkspaceTeam from "./components/workspace/WorkspaceTeam.jsx";
+import WorkspaceChat from "./components/workspace/WorkspaceChat.jsx";
+import WorkspaceTasks from "./components/workspace/WorkspaceTasks.jsx";
+import MyTasks from "./pages/MyTasks.jsx";
 
 const App = () => {
   return (
@@ -24,6 +36,20 @@ const App = () => {
         <Routes>
           <Route path="/" element={<Home />}>
             <Route index element={<Feed />} />
+            <Route path="projects" element={<ExploreProjects />} />
+            <Route path="projects/create" element={<CreateProject />} />
+            <Route path="projects/:projectId" element={<ProjectDetails />} />
+            <Route path="projects/:projectId/edit" element={<EditProject />} />
+            <Route path="projects/:projectId/manage" element={<ProjectManage />} />
+            <Route path="projects/:projectId/workspace" element={<ProjectWorkspace />}>
+              <Route index element={<WorkspaceOverview />} />
+              <Route path="overview" element={<WorkspaceOverview />} />
+              <Route path="team" element={<WorkspaceTeam />} />
+              <Route path="chat" element={<WorkspaceChat />} />
+              <Route path="tasks" element={<WorkspaceTasks />} />
+            </Route>
+            <Route path="my-projects" element={<MyProjects />} />
+            <Route path="my-tasks" element={<MyTasks />} />
             <Route path="profile" element={<Profile />} />
             <Route path="connections" element={<Connections />} />
             <Route path="pendingConnections" element={<PendingConnection />} />

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { useParams,useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import axios from "axios";
 import { base_url } from "../utils/constants.js";
 import { createConnection } from "../utils/socketClient.js";
@@ -16,7 +16,6 @@ const ChatSection = () => {
 
   const chatRef = useRef(null);
   const socketRef = useRef(null);
-  const navigate = useNavigate();
   const { id } = useParams();
 
   const sender = useSelector((store) => store.user);
@@ -47,7 +46,18 @@ const ChatSection = () => {
         });
 
         const found = (res.data.allConnections || []).find((c) => c._id === id);
-        setReceiver(found || null);
+        if (found) {
+          setReceiver(found);
+        } else {
+          try {
+            const profileRes = await axios.get(`${base_url}/user/profile/${id}`, {
+              withCredentials: true,
+            });
+            setReceiver(profileRes.data.user || null);
+          } catch {
+            setReceiver(null);
+          }
+        }
       } catch (err) {
         console.log(err.response?.data?.message || "Failed to load receiver");
       }

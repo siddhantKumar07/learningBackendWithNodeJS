@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Compass, User, Heart, MessageSquare, Radio, LogOut, Sparkles } from "lucide-react";
+import { Compass, User, Heart, MessageSquare, Radio, LogOut, Sparkles, Layers, FolderKanban, ListTodo } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { removeUser } from "../utils/userSlice.js";
 import { clearFeed } from "../utils/feedSlice.js";
@@ -25,6 +25,9 @@ const SideBar = () => {
 
   const menuItems = [
     { path: "/", label: "Discover", icon: Compass },
+    { path: "/projects", label: "Explore Projects", icon: Layers },
+    { path: "/my-projects", label: "My Projects", icon: FolderKanban },
+    { path: "/my-tasks", label: "My Tasks", icon: ListTodo },
     { path: "/profile", label: "Profile", icon: User },
     { path: "/connections", label: "Connections", icon: Heart },
     { path: "/chat", label: "Messages", icon: MessageSquare },
@@ -56,27 +59,30 @@ const SideBar = () => {
       </p>
 
       <nav className="space-y-2">
-        {menuItems.map(({ path, label, icon: Icon }) => (
-          <Link
-            key={path}
-            to={path}
-            aria-current={isActive(path) ? "page" : undefined}
-            className={`${linkClass(path)} relative`}
-          >
-            <Icon
-              size={21}
-              strokeWidth={location.pathname === path ? 2.5 : 1.8}
-            />
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              aria-current={isActive(item.path) ? "page" : undefined}
+              className={`${linkClass(item.path)} relative`}
+            >
+              <Icon
+                size={21}
+                strokeWidth={location.pathname === item.path ? 2.5 : 1.8}
+              />
 
-            <span>{label}</span>
+              <span>{item.label}</span>
 
-            {label === "Messages" && unreadTotal > 0 && (
-              <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                {unreadTotal > 99 ? "99+" : unreadTotal}
-              </span>
-            )}
-          </Link>
-        ))}
+              {item.label === "Messages" && unreadTotal > 0 && (
+                <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                  {unreadTotal > 99 ? "99+" : unreadTotal}
+                </span>
+              )}
+            </Link>
+          );
+        })}
       </nav>
 
       <div className="mt-auto border-t border-white/10 pt-5">

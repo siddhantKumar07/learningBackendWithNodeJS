@@ -41,6 +41,12 @@ app.use("/", profileRouter);
 app.use("/", requestRouter);
 app.use("/", userRouter);
 
+const projectRouter = require("./routes/projectRouter");
+app.use("/", projectRouter);
+
+const workspaceRouter = require("./routes/workspaceRouter");
+app.use("/", workspaceRouter);
+
 app.use((error, req, res, next) => {
   if (error.code === "LIMIT_FILE_SIZE") {
     return res.status(413).json({
