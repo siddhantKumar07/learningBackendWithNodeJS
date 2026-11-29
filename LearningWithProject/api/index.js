@@ -1,16 +1,3 @@
 const app = require("../src/app");
-const connectDB = require("../src/config/db");
 
-let isConnected = false;
-
-module.exports = async (req, res) => {
-  if (!isConnected) {
-    try {
-      await connectDB();
-      isConnected = true;
-    } catch (err) {
-      console.error("MongoDB connection failed in Vercel serverless function:", err);
-    }
-  }
-  return app(req, res);
-};
+module.exports = app;

@@ -5,8 +5,11 @@ require("dotenv").config();
 const app = express();
 
 const cors = require("cors");
+const connectDB = require("./config/db");
+
 const allowedOrigins = [
   "http://localhost:5173",
+  "http://localhost:3000",
   "https://learning-backend-with-node-js-enpk.vercel.app",
   "https://learning-backend-with-node-js-g1um.vercel.app",
 ];
@@ -14,9 +17,7 @@ const allowedOrigins = [
 const isOriginAllowed = (origin) => {
   if (!origin) return true;
   if (allowedOrigins.includes(origin)) return true;
-  if (/^https:\/\/learning-backend-with-node-js[\w-]*\.vercel\.app$/.test(origin)) {
-    return true;
-  }
+  if (origin.endsWith(".vercel.app")) return true;
   return false;
 };
 
@@ -26,18 +27,39 @@ const corsOptions = {
       return callback(null, true);
     }
 
-    console.error("Blocked CORS origin:", origin);
+    console.warn("Blocked CORS origin:", origin);
     return callback(new Error("Not allowed by CORS"));
   },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   credentials: true,
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+    "Cookie",
+    "X-Requested-With",
+    "Accept",
+  ],
 };
 
 app.use(cors(corsOptions));
-// app.options("*", cors(corsOptions));
-app.options("/{*splat}", cors(corsOptions));
 app.use(express.json());
 app.use(cookieParser());
+
+let isDbConnected = false;
+app.use(async (req, res, next) => {
+  // Skip DB connection for preflight OPTIONS
+  if (req.method === "OPTIONS") return next();
+
+  if (!isDbConnected) {
+    try {
+      await connectDB();
+      isDbConnected = true;
+    } catch (err) {
+      console.error("MongoDB connection error:", err.message);
+    }
+  }
+  next();
+});
 
 const authRouter = require("./routes/authRouter");
 const profileRouter = require("./routes/profile");
