@@ -26,8 +26,11 @@ const Home = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
+        const token = localStorage.getItem("token");
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
         const response = await axios.get(`${base_url}/profile/view`, {
           withCredentials: true,
+          headers,
         });
 
         dispatch(addUser(response.data.user));

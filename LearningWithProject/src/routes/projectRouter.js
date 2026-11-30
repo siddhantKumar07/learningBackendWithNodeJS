@@ -155,9 +155,9 @@ projectRouter.get("/projects/recommended", userAuth, async (req, res) => {
 
     const scored = projects
       .map((p) => {
-        const techLower = (p.techStack || []).map((t) => t.toLowerCase());
+        const techLower = (p.techStack || []).map((t) => t.toLowerCase().trim());
         const roleskills = (p.openRoles || []).flatMap((r) =>
-          (r.requiredSkills || []).map((s) => s.toLowerCase())
+          (r.requiredSkills || []).map((s) => s.toLowerCase().trim())
         );
         const allProjectSkills = [...new Set([...techLower, ...roleskills])];
 
@@ -165,13 +165,19 @@ projectRouter.get("/projects/recommended", userAuth, async (req, res) => {
         const techMatches = userSkills.filter((s) => techLower.includes(s)).length;
         const hasOpenRoles = (p.openRoles || []).some((r) => r.openings > 0);
 
+        // Require at least one matching skill to be recommended based on skills
+        if (userSkills.length > 0 && skillMatches === 0) {
+          return null;
+        }
+
         const skillScore = userSkills.length > 0 ? (skillMatches / Math.max(userSkills.length, 1)) * 40 : 0;
         const techScore = techLower.length > 0 ? (techMatches / Math.max(techLower.length, 1)) * 30 : 0;
         const roleScore = hasOpenRoles ? 20 : 0;
         const score = skillScore + techScore + roleScore;
 
-        return { ...p, score };
+        return { ...p, score, skillMatches };
       })
+      .filter(Boolean)
       .sort((a, b) => b.score - a.score)
       .slice(0, 10);
 

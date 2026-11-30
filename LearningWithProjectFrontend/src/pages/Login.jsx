@@ -47,15 +47,16 @@ const Login = () => {
       );
 
       if (response.data.message === "login successful") {
-        if (response.data.token) {
-          localStorage.setItem("token", response.data.token);
+        const token = response.data.token;
+        if (token) {
+          localStorage.setItem("token", token);
         }
         if (response.data.user) {
           dispatch(addUser(response.data.user));
         } else {
-          await fetchProfile();
+          await fetchProfile(token);
         }
-        await fetchFeed();
+        await fetchFeed(token);
 
         toast.success("Welcome back! Login successful.");
 
@@ -70,9 +71,12 @@ const Login = () => {
     }
   };
 
-  const fetchProfile = async () => {
+  const fetchProfile = async (explicitToken) => {
+    const token = explicitToken || localStorage.getItem("token");
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
     const user = await axios.get(`${base_url}/profile/view`, {
       withCredentials: true,
+      headers,
     });
 
     if (!user.data) {
@@ -83,10 +87,13 @@ const Login = () => {
     dispatch(addUser(user.data.user));
   };
 
-  const fetchFeed = async () => {
+  const fetchFeed = async (explicitToken) => {
     try {
+      const token = explicitToken || localStorage.getItem("token");
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const feed = await axios.get(`${base_url}/user/feed`, {
         withCredentials: true,
+        headers,
       });
 
       dispatch(addFeed(feed.data.feedUser));

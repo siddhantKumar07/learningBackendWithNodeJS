@@ -316,8 +316,19 @@ const ExploreProjects = () => {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 space-y-10">
-        {/* Recommended for You Section (if available) */}
-        {!hasActiveFilters && recommended?.length > 0 && (
+        {/* Recommended for You Section (only shown when user has matching skills) */}
+        {!hasActiveFilters &&
+          currentUser?.skills?.length > 0 &&
+          recommended?.length > 0 &&
+          recommended.some((p) => {
+            const userSkills = (currentUser.skills || []).map((s) => s.toLowerCase().trim());
+            const techLower = (p.techStack || []).map((t) => t.toLowerCase().trim());
+            const roleSkills = (p.openRoles || []).flatMap((r) =>
+              (r.requiredSkills || []).map((s) => s.toLowerCase().trim())
+            );
+            const allProjectSkills = [...new Set([...techLower, ...roleSkills])];
+            return userSkills.some((s) => allProjectSkills.includes(s));
+          }) && (
           <section className="space-y-4">
             <div className="flex items-center gap-2">
               <Sparkles size={16} className="text-[#4F6BED]" />
@@ -328,15 +339,26 @@ const ExploreProjects = () => {
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {recommended.slice(0, 3).map((project) => (
-                <ProjectCard
-                  key={`rec-${project._id}`}
-                  project={project}
-                  currentUserId={currentUser?._id}
-                  onBookmark={handleBookmark}
-                  bookmarkLoading={bookmarkLoading}
-                />
-              ))}
+              {recommended
+                .filter((p) => {
+                  const userSkills = (currentUser.skills || []).map((s) => s.toLowerCase().trim());
+                  const techLower = (p.techStack || []).map((t) => t.toLowerCase().trim());
+                  const roleSkills = (p.openRoles || []).flatMap((r) =>
+                    (r.requiredSkills || []).map((s) => s.toLowerCase().trim())
+                  );
+                  const allProjectSkills = [...new Set([...techLower, ...roleSkills])];
+                  return userSkills.some((s) => allProjectSkills.includes(s));
+                })
+                .slice(0, 3)
+                .map((project) => (
+                  <ProjectCard
+                    key={`rec-${project._id}`}
+                    project={project}
+                    currentUserId={currentUser?._id}
+                    onBookmark={handleBookmark}
+                    bookmarkLoading={bookmarkLoading}
+                  />
+                ))}
             </div>
           </section>
         )}

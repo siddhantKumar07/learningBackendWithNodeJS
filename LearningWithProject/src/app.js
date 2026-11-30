@@ -18,7 +18,12 @@ const allowedOrigins = [
 const isOriginAllowed = (origin) => {
   if (!origin) return true;
   if (allowedOrigins.includes(origin)) return true;
-  if (origin.endsWith(".vercel.app")) return true;
+  if (origin.endsWith(".vercel.app") || origin.includes("vercel.app")) return true;
+  if (origin.endsWith(".onrender.com") || origin.includes("onrender.com")) return true;
+  // Allow local network IP testing from mobile devices (e.g. 192.168.x.x, 10.x.x.x, 172.16-31.x.x)
+  if (/^https?:\/\/(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$/.test(origin)) {
+    return true;
+  }
   return false;
 };
 
