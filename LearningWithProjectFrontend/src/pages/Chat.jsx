@@ -19,12 +19,12 @@ const Chat = () => {
   const activeChatId = location.pathname.split("/")[2];
 
   useEffect(() => {
+    // If user is already loaded in Redux, skip calling /profile/view!
     if (user?._id) {
       startPresence(user._id);
+      return;
     }
-  }, [user?._id]);
 
-  useEffect(() => {
     const fetchProfile = async () => {
       try {
         const token = localStorage.getItem("token");
@@ -45,7 +45,7 @@ const Chat = () => {
     };
 
     fetchProfile();
-  }, [dispatch, navigate]);
+  }, [dispatch, navigate, user?._id]);
 
   return (
     <div className="flex h-dvh w-full flex-col overflow-hidden bg-[#000000] font-body selection:bg-[#E8602E]/30 selection:text-white">

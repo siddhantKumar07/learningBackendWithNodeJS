@@ -14,9 +14,10 @@ const Home = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const [isLoading, setIsLoading] = useState(true);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const user = useSelector((store) => store.user);
+  const allUsers = useSelector((store) => store.allUsers);
+  const [isLoading, setIsLoading] = useState(!user?._id);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Close mobile drawer when route changes
   useEffect(() => {
@@ -24,6 +25,12 @@ const Home = () => {
   }, [location.pathname]);
 
   useEffect(() => {
+    // If profile is already cached in Redux store, skip redundant network call!
+    if (user?._id) {
+      setIsLoading(false);
+      return;
+    }
+
     const fetchProfile = async () => {
       try {
         const token = localStorage.getItem("token");
@@ -43,10 +50,12 @@ const Home = () => {
     };
 
     fetchProfile();
-  }, [dispatch, navigate]);
+  }, [dispatch, navigate, user?._id]);
 
   useEffect(() => {
     if (!user?._id) return;
+    // If allUsers already cached in Redux store, skip redundant fetch
+    if (Array.isArray(allUsers) && allUsers.length > 0) return;
 
     const fetchAllUsers = async () => {
       try {
@@ -63,7 +72,7 @@ const Home = () => {
     };
 
     fetchAllUsers();
-  }, [dispatch, user?._id]);
+  }, [dispatch, user?._id, allUsers]);
 
   useEffect(() => {
     if (!user?._id) return;
