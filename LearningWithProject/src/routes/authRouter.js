@@ -65,38 +65,47 @@ const upload = multer({// it will store the image in the memory of the server an
         fileSize:5*1024*1024 // 5mb
     }
 })
-authRouter.post("/signUp",upload.single("image"),signupAuth, async (req, res) => {
+authRouter.post("/signUp", upload.single("image"), signupAuth, async (req, res) => {
   try {
     const data = req.body;
     const image = req.file;
-    if(!image){
-      return res.status(400).json({
-        message:"Image is required"
-      })
+    let photoUrl =
+      "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
+
+    if (image) {
+      const result = await uploadImage(image.buffer, image.originalname);
+      if (result.error) {
+        return res.status(500).json({
+          message: result.message,
+        });
+      }
+      photoUrl = result.url;
     }
-    const result = await uploadImage(image.buffer,image.originalname);
-    if(result.error){
-      return res.status(500).json({
-        message:result.message
-      })
+
+    const { password } = data;
+    const hashedPassword = await bcrpt.hash(password, 10);
+
+    let parsedSkills = [];
+    if (Array.isArray(data.skills)) {
+      parsedSkills = data.skills;
+    } else if (typeof data.skills === "string" && data.skills.trim()) {
+      parsedSkills = data.skills.split(",").map((s) => s.trim()).filter(Boolean);
     }
-     const {password}=data;
-     const hashedPassword = await bcrpt.hash(password,10);
-   const user =await userModel.create({
+
+    const user = await userModel.create({
       firstName: data.firstName,
       lastName: data.lastName,
       emailId: data.emailId,
-      age: data.age,
-      password:hashedPassword,
-      gender: data.gender,
-      skills: data.skills,
-      about:data.about,
-      photoUrl:result.url,
-
+      age: data.age ? Number(data.age) : undefined,
+      password: hashedPassword,
+      gender: data.gender ? data.gender.toLowerCase() : undefined,
+      skills: parsedSkills,
+      about: data.about || undefined,
+      photoUrl: photoUrl,
     });
     res.status(200).json({
       message: "User created successfully",
-      user:user,
+      user: user,
     });
   } catch (error) {
     res.status(500).json({

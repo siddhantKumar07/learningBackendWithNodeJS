@@ -32,7 +32,30 @@ profileRouter.patch(
       const data = req.body;
       const image = req.file;
 
-      checkChanges(data); //it will check whether the data is allowed to update or not if not then it will throw an error
+      checkChanges(data); // it will check whether the data is allowed to update or not if not then it will throw an error
+
+      // Clean update fields: only update fields that have actual values or non-empty strings
+      const updateFields = {};
+
+      if (data.age !== undefined && data.age !== null && data.age !== "") {
+        const parsedAge = Number(data.age);
+        if (!isNaN(parsedAge)) updateFields.age = parsedAge;
+      }
+      if (data.gender !== undefined && data.gender !== null && data.gender.trim() !== "") {
+        updateFields.gender = data.gender.trim().toLowerCase();
+      }
+      if (data.about !== undefined && data.about !== null) {
+        updateFields.about = data.about;
+      }
+      if (data.skills !== undefined) {
+        let skillsArr = [];
+        if (Array.isArray(data.skills)) {
+          skillsArr = data.skills;
+        } else if (typeof data.skills === "string") {
+          skillsArr = data.skills.split(",").map((s) => s.trim()).filter(Boolean);
+        }
+        updateFields.skills = skillsArr;
+      }
 
       if (image) {
         const result = await uploadImage(image.buffer, image.originalname);
@@ -41,11 +64,12 @@ profileRouter.patch(
             message: result.message,
           });
         }
-        data.photoUrl = result.url;
+        updateFields.photoUrl = result.url;
       }
+
       const updatedUser = await userModel.findByIdAndUpdate(
         loggedInUser._id,
-        data,
+        { $set: updateFields },
         { new: true, runValidators: true },
       );
       const {

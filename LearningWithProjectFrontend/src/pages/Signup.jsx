@@ -6,6 +6,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { base_url } from "../utils/constants.js";
 import { addUser } from "../utils/userSlice.js";
 import validator from "validator";
+import SkillInput from "../components/SkillInput.jsx";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -39,8 +40,7 @@ const Signup = () => {
     password: "",
     age: "",
     gender: "",
-    image: null,
-    skills: "",
+    skills: [],
     about: "",
   });
  const validateData =(emailId, password, age) => {
@@ -82,9 +82,7 @@ const Signup = () => {
 
     const checkedData = {
       ...data,
-      skills: data.skills
-        ? data.skills.split(",").map((skill) => skill.trim())
-        : [],
+      skills: Array.isArray(data.skills) ? data.skills : [],
     };
 
     const formData = new FormData();
@@ -92,7 +90,7 @@ const Signup = () => {
     Object.entries(checkedData).forEach(([key, value]) => {
       if (key === "skills") {
         value.forEach((skill) => formData.append("skills", skill));
-      } else if (value !== null && value !== "") {
+      } else if (value !== null && value !== "" && value !== undefined) {
         formData.append(key, value);
       }
     });
@@ -194,56 +192,43 @@ const Signup = () => {
               </span>
 
               <select
-                required
                 name="gender"
                 value={data.gender}
                 onChange={handleChange}
                 className={inputClass}
               >
                 <option value="" className="bg-[#12151F]">
-                  Select gender
+                  Select gender (optional)
                 </option>
-                <option value="Male" className="bg-[#12151F]">
+                <option value="male" className="bg-[#12151F]">
                   Male
                 </option>
-                <option value="Female" className="bg-[#12151F]">
+                <option value="female" className="bg-[#12151F]">
                   Female
                 </option>
-                <option value="Other" className="bg-[#12151F]">
+                <option value="other" className="bg-[#12151F]">
                   Other
                 </option>
               </select>
             </label>
 
-            <label className="block sm:col-span-2">
-              <span className="mb-1 block text-xs font-semibold text-[#9FA7B6]">
-                Profile photo
-              </span>
-
-              <input
-                required
-                type="file"
-                name="image"
-                accept="image/*"
-                onChange={handleChange}
-                className="w-full rounded-xl border border-[#222634] bg-[#12151F] p-1.5 text-xs text-[#9FA7B6] file:mr-3 file:rounded-lg file:border-0 file:bg-[#1C202C] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#F1F4F9] hover:file:bg-[#252B3B]"
-              />
-            </label>
-
-            <label className="block sm:col-span-2">
+            <div className="block sm:col-span-2">
               <span className="mb-1 block text-xs font-semibold text-[#9FA7B6]">
                 Skills
               </span>
 
-              <input
-                type="text"
-                name="skills"
+              <SkillInput
                 value={data.skills}
-                placeholder="React, Node.js, MongoDB"
-                onChange={handleChange}
-                className={inputClass}
+                onChange={(newSkills) =>
+                  setData((prev) => ({ ...prev, skills: newSkills }))
+                }
+                maxSkills={10}
+                placeholder="Search CS skills (e.g. React, Python, Docker)..."
               />
-            </label>
+              <span className="mt-1 block text-[11px] text-[#6C7484]">
+                Choose Computer Science skills or type and press Enter.
+              </span>
+            </div>
 
             <label className="block sm:col-span-2">
               <span className="mb-1 block text-xs font-semibold text-[#9FA7B6]">

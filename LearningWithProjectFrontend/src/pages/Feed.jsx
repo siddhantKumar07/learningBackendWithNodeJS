@@ -113,7 +113,7 @@ const Feed = () => {
               >
                 <Card
                   user={backUser}
-                  size="h-[min(70vh,38rem)] w-[min(88vw,27rem)]"
+                  size="h-[min(60vh,34rem)] w-[min(84vw,24rem)] sm:h-[min(68vh,36rem)] sm:w-[min(88vw,26rem)]"
                 />
               </Motion.div>
             )}
@@ -159,7 +159,7 @@ const Feed = () => {
                 <Card
                   user={activeUser}
                   show
-                  size="h-[min(70vh,38rem)] w-[min(88vw,27rem)]"
+                  size="h-[min(60vh,34rem)] w-[min(84vw,24rem)] sm:h-[min(68vh,36rem)] sm:w-[min(88vw,26rem)]"
                 />
               </Motion.div>
             )}

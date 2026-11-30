@@ -8,6 +8,8 @@ import {
 import axios from "axios";
 import toast from "react-hot-toast";
 import { base_url } from "../utils/constants";
+import SkillInput from "../components/SkillInput";
+import { SORTED_CS_SKILLS } from "../utils/skillsData";
 import ProjectStatusBadge from "../components/projects/ProjectStatusBadge";
 
 const CATEGORIES = [
@@ -188,30 +190,16 @@ const RoleEditor = ({ roles, onChange }) => {
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-slate-400">Required Skills</label>
-            <div className="flex flex-wrap gap-1.5 rounded-xl border border-white/10 bg-white/5 p-2.5">
-              {(role.requiredSkills || []).map((skill) => (
-                <span key={skill} className="flex items-center gap-1 rounded-lg bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
-                  {skill}
-                  <button type="button" onClick={() => removeSkillFromRole(idx, skill)}>
-                    <X size={11} />
-                  </button>
-                </span>
-              ))}
-              <input
-                placeholder="Type skill & press Enter..."
-                className="flex-1 min-w-28 bg-transparent text-xs text-white placeholder:text-slate-500 focus:outline-none"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    const val = e.target.value.trim();
-                    if (val) {
-                      addSkillToRole(idx, val);
-                      e.target.value = "";
-                    }
-                  }
-                }}
-              />
-            </div>
+            <SkillInput
+              value={role.requiredSkills || []}
+              onChange={(newSkills) => {
+                const updated = [...roles];
+                updated[idx] = { ...updated[idx], requiredSkills: newSkills };
+                onChange(updated);
+              }}
+              maxSkills={10}
+              placeholder="Search CS skills for this role..."
+            />
           </div>
 
           <div>

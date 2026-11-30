@@ -38,8 +38,8 @@ const Card = ({ user, show = false, size }) => {
         </div>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 p-5 text-[#F1F4F9]">
-        <h2 className="text-xl font-bold font-display capitalize tracking-tight text-white">
+      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-[#F1F4F9]">
+        <h2 className="text-lg sm:text-xl font-bold font-display capitalize tracking-tight text-white">
           {firstName} {lastName}
         </h2>
 
@@ -49,12 +49,12 @@ const Card = ({ user, show = false, size }) => {
           </p>
         )}
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-2.5 sm:mt-3 flex flex-wrap gap-1.5">
           {Array.isArray(user?.skills) && user.skills.length > 0 ? (
-            user.skills.slice(0, 5).map((skill, index) => (
+            user.skills.slice(0, 4).map((skill, index) => (
               <span
                 key={`${skill}-${index}`}
-                className="rounded-lg border border-[#222634] bg-[#12151F]/90 px-2 py-0.5 text-[11px] font-mono text-[#F1F4F9]"
+                className="rounded-lg border border-[#222634] bg-[#12151F]/90 px-2 py-0.5 text-[10px] sm:text-[11px] font-mono text-[#F1F4F9]"
               >
                 {skill}
               </span>
@@ -64,7 +64,7 @@ const Card = ({ user, show = false, size }) => {
           )}
         </div>
 
-        <div className="mt-3.5 flex justify-between border-t border-[#222634] pt-2.5 text-xs text-[#9FA7B6]">
+        <div className="mt-2.5 sm:mt-3.5 flex justify-between border-t border-[#222634] pt-2 sm:pt-2.5 text-[11px] sm:text-xs text-[#9FA7B6]">
           <span>{user?.age ? `${user.age} yrs` : "Age not specified"}</span>
           <span className="capitalize">{user?.gender || "Not specified"}</span>
         </div>

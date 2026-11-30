@@ -35,9 +35,9 @@ const userSchema = new mongooes.Schema({
   },
   age: {
     type: Number,
-    required: true,
-    min:18,
-    max:100
+    required: false,
+    min: 13,
+    max: 120,
   },
   password: {
     type: String,
@@ -53,15 +53,16 @@ const userSchema = new mongooes.Schema({
 },
   gender: {
     type: String,
-    required: true,
+    required: false,
     trim: true,
     lowercase: true,
-    maxLength:15,
-    validate(value){
-      if(!["male","female","other"].includes(value)){
-        throw new Error("gender is not valid")
+    maxLength: 15,
+    validate(value) {
+      if (!value) return;
+      if (!["male", "female", "other"].includes(value.toLowerCase())) {
+        throw new Error("gender is not valid");
       }
-    }
+    },
   },
   photoUrl: {
     type: String,

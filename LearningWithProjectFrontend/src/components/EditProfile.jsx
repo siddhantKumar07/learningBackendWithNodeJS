@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
 import { ImagePlus, Save, X } from "lucide-react";
 import Card from "./Card.jsx";
+import SkillInput from "./SkillInput.jsx";
 import { base_url } from "../utils/constants.js";
 import { addUser } from "../utils/userSlice.js";
 
@@ -17,7 +18,7 @@ const EditProfile = ({ user, setIsEditing }) => {
     age: user?.age || "",
     gender: user?.gender || "",
     about: user?.about || "",
-    skills: Array.isArray(user?.skills) ? user.skills.join(", ") : "",
+    skills: Array.isArray(user?.skills) ? user.skills : [],
     image: null,
   });
 
@@ -51,15 +52,18 @@ const EditProfile = ({ user, setIsEditing }) => {
 
     const payload = new FormData();
 
-    payload.append("age", formData.age);
-    payload.append("gender", formData.gender);
-    payload.append("about", formData.about);
+    // Only append fields that have values (partial editing)
+    if (formData.age !== "" && formData.age !== undefined && formData.age !== null) {
+      payload.append("age", formData.age);
+    }
+    if (formData.gender) {
+      payload.append("gender", formData.gender);
+    }
+    if (formData.about !== undefined) {
+      payload.append("about", formData.about);
+    }
 
-    formData.skills
-      .split(",")
-      .map((skill) => skill.trim())
-      .filter(Boolean)
-      .forEach((skill) => payload.append("skills", skill));
+    formData.skills.forEach((skill) => payload.append("skills", skill));
 
     if (formData.image) {
       payload.append("image", formData.image);
@@ -83,16 +87,13 @@ const EditProfile = ({ user, setIsEditing }) => {
   };
 
   const inputClass =
-    "w-full rounded-lg border border-[#2A313B] bg-[#11151B] px-3 py-2 text-xs text-[#E6EAF0] placeholder:text-[#717C8A] outline-none transition-colors duration-150 focus:border-[#4F6BED]";
+    "w-full rounded-xl border border-[#222634] bg-[#12151F] px-3.5 py-2 text-xs text-[#F1F4F9] placeholder:text-[#6C7484] transition-all duration-150 focus:border-[#E8602E] focus:outline-none focus:ring-1 focus:ring-[#E8602E]";
 
   const previewUser = {
     ...user,
     ...formData,
     photoUrl: preview,
-    skills: formData.skills
-      .split(",")
-      .map((skill) => skill.trim())
-      .filter(Boolean),
+    skills: formData.skills,
   };
 
   return (
@@ -115,13 +116,13 @@ const EditProfile = ({ user, setIsEditing }) => {
                 Age
               </span>
               <input
-                required
                 min="13"
-                max="100"
+                max="120"
                 type="number"
                 name="age"
                 value={formData.age}
                 onChange={handleChange}
+                placeholder="e.g. 24"
                 className={inputClass}
               />
             </label>
@@ -131,22 +132,21 @@ const EditProfile = ({ user, setIsEditing }) => {
                 Gender
               </span>
               <select
-                required
                 name="gender"
                 value={formData.gender}
                 onChange={handleChange}
                 className={inputClass}
               >
                 <option value="" className="bg-[#161B22]">
-                  Select gender
+                  Select gender (optional)
                 </option>
-                <option value="Male" className="bg-[#161B22]">
+                <option value="male" className="bg-[#161B22]">
                   Male
                 </option>
-                <option value="Female" className="bg-[#161B22]">
+                <option value="female" className="bg-[#161B22]">
                   Female
                 </option>
-                <option value="Other" className="bg-[#161B22]">
+                <option value="other" className="bg-[#161B22]">
                   Other
                 </option>
               </select>
@@ -186,21 +186,22 @@ const EditProfile = ({ user, setIsEditing }) => {
             />
           </label>
 
-          <label className="block mt-4">
+          <div className="mt-4">
             <span className="mb-1.5 block text-xs font-medium text-[#9AA4B2]">
               Skills
             </span>
-            <input
-              name="skills"
+            <SkillInput
               value={formData.skills}
-              onChange={handleChange}
-              placeholder="React, Node.js, MongoDB"
-              className={inputClass}
+              onChange={(newSkills) =>
+                setFormData((prev) => ({ ...prev, skills: newSkills }))
+              }
+              maxSkills={10}
+              placeholder="Search CS skills (e.g. React, Python, Docker)..."
             />
             <span className="mt-1 block text-[11px] text-[#717C8A]">
-              Separate skills with commas.
+              Select from Computer Science skills or type a custom skill and press Enter.
             </span>
-          </label>
+          </div>
 
           <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row">
             <button

@@ -339,16 +339,16 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#222634] bg-[#000000]/90 px-3 text-[#F1F4F9] backdrop-blur-xl sm:px-6 font-body">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
           {onToggleMobileMenu && (
             <button
               type="button"
               onClick={onToggleMobileMenu}
               aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#222634] bg-[#12151F] text-[#9FA7B6] hover:bg-[#151821] hover:text-white lg:hidden transition-colors"
+              className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl border border-[#222634] bg-[#12151F] text-[#9FA7B6] hover:bg-[#151821] hover:text-white lg:hidden transition-colors"
             >
-              {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+              {isMobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
             </button>
           )}
 
@@ -359,12 +359,12 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
             <img
               src="/devcollab-logo.png"
               alt="DevCollab"
-              className="h-7 sm:h-8 w-auto object-contain brightness-110"
+              className="h-5 sm:h-7 md:h-8 w-auto object-contain brightness-110"
             />
           </Link>
         </div>
 
-        <nav className="flex items-center gap-2">
+        <nav className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <Link
             to="/dashboard"
             className={`${navClass(isDiscoverActive)} hidden md:flex`}
@@ -415,7 +415,7 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
               aria-expanded={searchOpen}
             >
               {searchOpen ? <X size={17} /> : <Search size={17} />}
-              {searchOpen ? "Close" : "Search"}
+              <span className="hidden sm:inline">{searchOpen ? "Close" : "Search"}</span>
             </button>
 
             {searchOpen && (
@@ -426,7 +426,7 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
                   onClick={() => setSearchOpen(false)}
                   className="fixed inset-0 z-40 h-full w-full cursor-default"
                 />
-                <div className="absolute right-0 top-11 z-50 w-[min(calc(100vw-2rem),20rem)] rounded-2xl border border-[#222634] bg-[#0A0C11] p-3 shadow-2xl">
+                <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-11 z-50 sm:w-80 rounded-2xl border border-[#222634] bg-[#0A0C11] p-3 shadow-2xl">
                 <input
                   autoFocus
                   value={searchTerm}
@@ -496,7 +496,7 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
           </div>
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <p className="hidden text-sm text-[#9AA4B2] lg:block">
             Welcome,{" "}
             <span className="font-semibold capitalize text-[#E6EAF0]">
@@ -509,11 +509,11 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
             <button
               onClick={() => setNotifOpen((v) => !v)}
               aria-label="Notifications"
-              className="relative rounded-lg p-2 text-[#9AA4B2] transition hover:bg-[#161B22] hover:text-[#E6EAF0]"
+              className="relative rounded-lg p-1.5 sm:p-2 text-[#9AA4B2] transition hover:bg-[#161B22] hover:text-[#E6EAF0]"
             >
-              <Bell size={20} />
+              <Bell size={19} />
               {notifUnreadCount > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E8602E] px-1 text-[9px] font-bold text-white">
+                <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E8602E] px-1 text-[9px] font-bold text-white">
                   {notifUnreadCount > 9 ? "9+" : notifUnreadCount}
                 </span>
               )}
@@ -527,7 +527,7 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
                   onClick={() => setNotifOpen(false)}
                   className="fixed inset-0 z-40 h-full w-full cursor-default"
                 />
-                <div className="absolute right-0 top-11 z-50 w-[min(calc(100vw-2rem),24rem)] overflow-hidden rounded-2xl border border-[#222634] bg-[#0A0C11] shadow-2xl">
+                <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-11 z-50 sm:w-96 overflow-hidden rounded-2xl border border-[#222634] bg-[#0A0C11] shadow-2xl">
                   <div className="flex items-center justify-between border-b border-[#222634] px-4 py-3 bg-[#0E1017]">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-xs text-[#F1F4F9]">Notifications</span>
@@ -575,7 +575,7 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
                           <img
                             src={n.sender?.photoUrl || n.project?.coverImage}
                             alt=""
-                            className="h-8 w-8 rounded-full object-cover shrink-0 ring-1 ring-[#222634]"
+                            className="h-8 w-8 min-w-8 shrink-0 rounded-full object-cover ring-1 ring-[#222634]"
                             onError={(e) => {
                               e.currentTarget.src =
                                 "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
@@ -601,16 +601,16 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
             )}
           </div>
 
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               onClick={() => setOpen((value) => !value)}
               aria-expanded={open}
-              className="flex items-center gap-2 rounded-lg border border-[#2A313B] bg-[#161B22] p-1 pr-2.5 transition hover:bg-[#1C222B]"
+              className="flex items-center gap-1.5 rounded-lg border border-[#2A313B] bg-[#161B22] p-1 pr-1.5 sm:pr-2.5 transition hover:bg-[#1C222B] shrink-0"
             >
               <img
                 src={loggedInData.photoUrl}
                 alt={`${loggedInData.firstName}'s profile`}
-                className="h-8 w-8 rounded-full object-cover ring-1 ring-[#2A313B]"
+                className="h-8 w-8 min-w-8 shrink-0 aspect-square rounded-full object-cover ring-1 ring-[#2A313B]"
               />
               <ChevronDown
                 size={14}
@@ -628,12 +628,12 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
                   className="fixed inset-0 z-40 h-full w-full cursor-default"
                 />
 
-                <div className="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] p-1.5 shadow-xl">
+                <div className="absolute right-0 top-12 z-50 w-56 sm:w-60 overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] p-1.5 shadow-xl">
                   <div className="flex items-center gap-2.5 border-b border-[#2A313B] px-2.5 py-2.5">
                     <img
                       src={loggedInData.photoUrl}
                       alt=""
-                      className="h-9 w-9 rounded-full object-cover ring-1 ring-[#2A313B]"
+                      className="h-9 w-9 min-w-9 shrink-0 aspect-square rounded-full object-cover ring-1 ring-[#2A313B]"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-semibold capitalize text-[#E6EAF0]">
