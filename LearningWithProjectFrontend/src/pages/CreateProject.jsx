@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   Upload, X, Plus, Trash2, ArrowLeft, Rocket,
@@ -11,6 +12,7 @@ import { base_url } from "../utils/constants";
 import SkillInput from "../components/SkillInput";
 import { SORTED_CS_SKILLS } from "../utils/skillsData";
 import ProjectStatusBadge from "../components/projects/ProjectStatusBadge";
+import { invalidateProjectCache } from "../utils/projectSlice";
 
 const CATEGORIES = [
   "Web Development","Mobile Development","AI / Machine Learning",
@@ -246,6 +248,7 @@ const FormSection = ({ icon, title, desc, children }) => {
 
 const CreateProject = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const coverInputRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
   const [coverPreview, setCoverPreview] = useState(null);
@@ -313,6 +316,7 @@ const CreateProject = () => {
       });
 
       toast.success("Project published successfully!");
+      dispatch(invalidateProjectCache());
       navigate(`/projects/${data.project._id}`);
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to create project");

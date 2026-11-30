@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import {
   Upload, X, Plus, Trash2, ArrowLeft, Save, Code2, Wrench, Users, Link as LinkIcon
 } from "lucide-react";
@@ -8,6 +9,7 @@ import toast from "react-hot-toast";
 import { base_url } from "../utils/constants";
 import ProjectStatusBadge from "../components/projects/ProjectStatusBadge";
 import SkillInput from "../components/SkillInput";
+import { invalidateProjectCache } from "../utils/projectSlice";
 
 const CATEGORIES = [
   "Web Development","Mobile Development","AI / Machine Learning",
@@ -243,6 +245,7 @@ const FormSection = ({ icon, title, desc, children }) => {
 const EditProject = () => {
   const { projectId } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const coverInputRef = useRef(null);
 
   const [loading, setLoading] = useState(true);
@@ -356,6 +359,7 @@ const EditProject = () => {
       });
 
       toast.success("Project updated successfully!");
+      dispatch(invalidateProjectCache());
       navigate(`/projects/${projectId}`);
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to update project");

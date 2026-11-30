@@ -51,18 +51,19 @@ const uploadImage = async (buffer, fileName) => {
 
     // Fallback: If cloud storage fails (e.g. 403 invalid credentials, network issue),
     // encode buffer as inline data URI so user uploads and profile photos NEVER break!
-    const mimeType = safeFileName.endsWith(".png")
+    const lowerName = safeFileName.toLowerCase();
+    const mimeType = lowerName.endsWith(".png")
       ? "image/png"
-      : safeFileName.endsWith(".webp")
+      : lowerName.endsWith(".webp")
       ? "image/webp"
-      : safeFileName.endsWith(".gif")
+      : lowerName.endsWith(".gif")
       ? "image/gif"
-      : safeFileName.endsWith(".svg")
+      : lowerName.endsWith(".svg")
       ? "image/svg+xml"
       : "image/jpeg";
 
-    // If buffer is an image and reasonably sized (< 4MB), fallback to data URL
-    if (buffer.length < 4 * 1024 * 1024) {
+    // If buffer is an image and reasonably sized (< 10MB), fallback to data URL
+    if (buffer.length < 10 * 1024 * 1024) {
       const dataUri = `data:${mimeType};base64,${buffer.toString("base64")}`;
       return {
         url: dataUri,

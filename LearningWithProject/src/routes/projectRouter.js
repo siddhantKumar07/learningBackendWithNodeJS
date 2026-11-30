@@ -267,6 +267,8 @@ projectRouter.post("/projects", userAuth, upload.single("coverImage"), async (re
       const result = await uploadImage(req.file.buffer, req.file.originalname);
       if (result.error) return res.status(500).json({ message: result.message });
       projectData.coverImage = result.url;
+    } else if (req.body.coverImage && typeof req.body.coverImage === "string" && req.body.coverImage.trim()) {
+      projectData.coverImage = req.body.coverImage.trim();
     }
 
     const project = await Project.create(projectData);

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import {
   FolderKanban, Users, Clock, Bookmark, Plus, ArrowRight,
   ExternalLink, Settings, Edit, Trash2, XCircle,
-
   CheckCircle, AlertCircle, RefreshCw
 } from "lucide-react";
 import axios from "axios";
@@ -13,33 +13,57 @@ import { base_url } from "../utils/constants";
 import ProjectStatusBadge from "../components/projects/ProjectStatusBadge";
 import ProjectCard from "../components/projects/ProjectCard";
 import ProjectEmptyState from "../components/projects/ProjectEmptyState";
+import {
+  setMyProjects,
+  setJoinedProjects,
+  setMyRequests,
+  setSavedProjects,
+  removeProjectFromMy,
+  invalidateProjectCache,
+} from "../utils/projectSlice";
 
 const MyProjects = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get("tab") || "created";
 
-  const [createdProjects, setCreatedProjects] = useState([]);
-  const [joinedProjects, setJoinedProjects] = useState([]);
-  const [myRequests, setMyRequests] = useState([]);
-  const [savedProjects, setSavedProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
+  const {
+    myProjects: createdProjects,
+    joinedProjects,
+    myRequests,
+    savedProjects,
+    myProjectsLoaded,
+    joinedProjectsLoaded,
+    myRequestsLoaded,
+    savedProjectsLoaded,
+  } = useSelector((state) => state.projects);
+
+  const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(null);
 
-  const fetchTabContent = async () => {
+  const fetchTabContent = async (force = false) => {
+    // If already loaded in Redux and not forcing a refresh, skip network call!
+    if (!force) {
+      if (activeTab === "created" && myProjectsLoaded) return;
+      if (activeTab === "joined" && joinedProjectsLoaded) return;
+      if (activeTab === "requests" && myRequestsLoaded) return;
+      if (activeTab === "saved" && savedProjectsLoaded) return;
+    }
+
     setLoading(true);
     try {
       if (activeTab === "created") {
         const { data } = await axios.get(`${base_url}/projects/my`, { withCredentials: true });
-        setCreatedProjects(data.projects || []);
+        dispatch(setMyProjects(data.projects || []));
       } else if (activeTab === "joined") {
         const { data } = await axios.get(`${base_url}/projects/joined`, { withCredentials: true });
-        setJoinedProjects(data.projects || []);
+        dispatch(setJoinedProjects(data.projects || []));
       } else if (activeTab === "requests") {
         const { data } = await axios.get(`${base_url}/projects/my-requests`, { withCredentials: true });
-        setMyRequests(data.requests || []);
+        dispatch(setMyRequests(data.requests || []));
       } else if (activeTab === "saved") {
         const { data } = await axios.get(`${base_url}/projects/bookmarked`, { withCredentials: true });
-        setSavedProjects(data.projects || []);
+        dispatch(setSavedProjects(data.projects || []));
       }
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to load projects data");
@@ -61,7 +85,7 @@ const MyProjects = () => {
         withCredentials: true,
       });
       toast.success("Request canceled");
-      fetchTabContent();
+      dispatch(setMyRequests(myRequests.filter((r) => r._id !== requestId)));
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to cancel request");
     } finally {
@@ -77,7 +101,7 @@ const MyProjects = () => {
         withCredentials: true,
       });
       toast.success("You have left the project team");
-      fetchTabContent();
+      dispatch(setJoinedProjects(joinedProjects.filter((p) => p._id !== projectId)));
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to leave project");
     } finally {
@@ -91,7 +115,8 @@ const MyProjects = () => {
     try {
       await axios.delete(`${base_url}/projects/${projectId}`, { withCredentials: true });
       toast.success("Project deleted successfully");
-      fetchTabContent();
+      dispatch(removeProjectFromMy(projectId));
+      dispatch(invalidateProjectCache());
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to delete project");
     } finally {
@@ -118,12 +143,22 @@ const MyProjects = () => {
             </p>
           </div>
 
-          <Link
-            to="/projects/create"
-            className="flex items-center gap-2 rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0] self-start sm:self-auto"
-          >
-            <Plus size={15} /> Create New Project
-          </Link>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <button
+              onClick={() => fetchTabContent(true)}
+              title="Refresh project list"
+              className="flex items-center gap-1.5 rounded-lg border border-[#2A313B] bg-[#161B22] px-3 py-2 text-xs font-medium text-[#9AA4B2] hover:text-[#E6EAF0] hover:bg-[#1C222B] transition-colors"
+            >
+              <RefreshCw size={13} className={loading ? "animate-spin text-[#4F6BED]" : ""} />
+              <span>Refresh</span>
+            </button>
+            <Link
+              to="/projects/create"
+              className="flex items-center gap-2 rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0]"
+            >
+              <Plus size={15} /> Create New Project
+            </Link>
+          </div>
         </div>
 
         {/* Tab Navigation */}

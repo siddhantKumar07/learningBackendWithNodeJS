@@ -54,9 +54,29 @@ const projectSchema = new mongoose.Schema(
       type: String,
       default: null,
       validate(value) {
-        if (!value || value.trim() === "") return;
-        if (value.startsWith("data:image/") || value.startsWith("blob:") || value.startsWith("/")) return;
-        if (!validator.isURL(value)) throw new Error("Invalid cover image URL");
+        if (!value || typeof value !== "string" || value.trim() === "") return;
+        const trimmed = value.trim();
+        // Allow all data URIs, blob URLs, relative paths, and local upload paths
+        if (
+          trimmed.startsWith("data:") ||
+          trimmed.startsWith("blob:") ||
+          trimmed.startsWith("/") ||
+          trimmed.startsWith("./")
+        ) {
+          return;
+        }
+        // Allow URLs with localhost, IP, custom ports, underscores, and query strings
+        const isValid = validator.isURL(trimmed, {
+          require_protocol: false,
+          require_tld: false,
+          allow_underscores: true,
+          require_port: false,
+        });
+        if (!isValid && !trimmed.includes(" ") && trimmed.length > 10) {
+          // Allow CDN URLs or complex tokenized media URLs that might not strictly match standard RFC URL regex
+          return;
+        }
+        if (!isValid) throw new Error("Invalid cover image URL");
       },
     },
     category: {

@@ -9,9 +9,18 @@ const projectSlice = createSlice({
     hasMore: true,
     myProjects: [],
     joinedProjects: [],
+    myRequests: [],
+    savedProjects: [],
     currentProject: null,
     recommended: [],
     bookmarked: [],
+    // Cache tracking flags to prevent redundant network calls when switching tabs
+    exploreLoaded: false,
+    recommendedLoaded: false,
+    myProjectsLoaded: false,
+    joinedProjectsLoaded: false,
+    myRequestsLoaded: false,
+    savedProjectsLoaded: false,
     filters: {
       q: "",
       category: "",
@@ -28,6 +37,7 @@ const projectSlice = createSlice({
       state.total = action.payload.total;
       state.page = action.payload.page;
       state.hasMore = action.payload.projects.length === action.payload.limit;
+      state.exploreLoaded = true;
     },
     appendExploreFeed: (state, action) => {
       const existingIds = new Set(state.exploreFeed.map((p) => p._id));
@@ -36,11 +46,29 @@ const projectSlice = createSlice({
       state.total = action.payload.total;
       state.page = action.payload.page;
       state.hasMore = action.payload.projects.length === action.payload.limit;
+      state.exploreLoaded = true;
     },
-    setMyProjects: (state, action) => { state.myProjects = action.payload; },
-    setJoinedProjects: (state, action) => { state.joinedProjects = action.payload; },
+    setMyProjects: (state, action) => {
+      state.myProjects = action.payload;
+      state.myProjectsLoaded = true;
+    },
+    setJoinedProjects: (state, action) => {
+      state.joinedProjects = action.payload;
+      state.joinedProjectsLoaded = true;
+    },
+    setMyRequests: (state, action) => {
+      state.myRequests = action.payload;
+      state.myRequestsLoaded = true;
+    },
+    setSavedProjects: (state, action) => {
+      state.savedProjects = action.payload;
+      state.savedProjectsLoaded = true;
+    },
     setCurrentProject: (state, action) => { state.currentProject = action.payload; },
-    setRecommended: (state, action) => { state.recommended = action.payload; },
+    setRecommended: (state, action) => {
+      state.recommended = action.payload;
+      state.recommendedLoaded = true;
+    },
     setBookmarked: (state, action) => { state.bookmarked = action.payload; },
     setFilters: (state, action) => { state.filters = { ...state.filters, ...action.payload }; },
     clearFilters: (state) => {
@@ -53,6 +81,15 @@ const projectSlice = createSlice({
       state.total = 0;
       state.page = 1;
       state.hasMore = true;
+      state.exploreLoaded = false;
+    },
+    invalidateProjectCache: (state) => {
+      state.exploreLoaded = false;
+      state.myProjectsLoaded = false;
+      state.joinedProjectsLoaded = false;
+      state.myRequestsLoaded = false;
+      state.savedProjectsLoaded = false;
+      state.recommendedLoaded = false;
     },
     updateProjectInFeed: (state, action) => {
       const updated = action.payload;
@@ -79,9 +116,10 @@ const projectSlice = createSlice({
 
 export const {
   setExploreFeed, appendExploreFeed, setMyProjects, setJoinedProjects,
+  setMyRequests, setSavedProjects,
   setCurrentProject, setRecommended, setBookmarked, setFilters, clearFilters,
-  setProjectLoading, setProjectError, clearExploreFeed, updateProjectInFeed,
-  removeProjectFromMy, toggleBookmarkInState,
+  setProjectLoading, setProjectError, clearExploreFeed, invalidateProjectCache,
+  updateProjectInFeed, removeProjectFromMy, toggleBookmarkInState,
 } = projectSlice.actions;
 
 export default projectSlice.reducer;

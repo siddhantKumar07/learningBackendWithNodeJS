@@ -41,7 +41,7 @@ const useDebounce = (value, delay) => {
 
 const ExploreProjects = () => {
   const dispatch = useDispatch();
-  const { exploreFeed, total, hasMore, loading, recommended } = useSelector((s) => s.projects);
+  const { exploreFeed, total, hasMore, loading, recommended, exploreLoaded, recommendedLoaded } = useSelector((s) => s.projects);
   const currentUser = useSelector((s) => s.user);
 
   const [searchInput, setSearchInput] = useState("");
@@ -55,6 +55,14 @@ const ExploreProjects = () => {
   const [isFetching, setIsFetching] = useState(false);
 
   const debouncedSearch = useDebounce(searchInput, 400);
+
+  const hasActiveFilters = Boolean(
+    debouncedSearch.trim() ||
+    selectedCategory ||
+    selectedStatus ||
+    collaboratorsOnly ||
+    sortBy !== "latest"
+  );
 
   const fetchProjects = useCallback(async (p = 1, append = false) => {
     if (isFetching) return;
@@ -91,8 +99,9 @@ const ExploreProjects = () => {
     }
   }, [dispatch, debouncedSearch, selectedCategory, selectedStatus, collaboratorsOnly, sortBy, isFetching]);
 
-  // Load recommended projects once
+  // Load recommended projects only once (uses Redux cache)
   useEffect(() => {
+    if (recommendedLoaded) return;
     const fetchRecommendations = async () => {
       if (!currentUser?._id) return;
       try {
@@ -106,10 +115,14 @@ const ExploreProjects = () => {
     };
 
     fetchRecommendations();
-  }, [dispatch, currentUser?._id]);
+  }, [dispatch, currentUser?._id, recommendedLoaded]);
 
-  // Fetch projects when filters change
+  // Fetch projects when filters change; if no filters and already loaded in Redux, skip network call!
   useEffect(() => {
+    // If returning to default Explore view and Redux already has cached projects, don't refetch
+    if (!hasActiveFilters && exploreLoaded && exploreFeed.length > 0) {
+      return;
+    }
     dispatch(clearExploreFeed());
     fetchProjects(1, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -147,8 +160,6 @@ const ExploreProjects = () => {
     }
   };
 
-  const hasActiveFilters = !!(selectedCategory || selectedStatus || collaboratorsOnly || debouncedSearch);
-
   return (
     <main className="h-full overflow-y-auto bg-[#000000] text-[#F1F4F9] font-body selection:bg-[#E8602E]/30 selection:text-white">
       {/* Top Banner / Navigation */}
@@ -170,6 +181,16 @@ const ExploreProjects = () => {
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  dispatch(clearExploreFeed());
+                  fetchProjects(1, false);
+                }}
+                title="Refresh projects"
+                className="flex items-center gap-1.5 rounded-xl border border-[#222634] bg-[#12151F] px-3 py-1.5 text-xs font-semibold text-[#9FA7B6] transition-colors hover:text-[#F1F4F9] hover:bg-[#151821] active:scale-95"
+              >
+                <RefreshCw size={13} className={loading ? "animate-spin text-[#E8602E]" : ""} />
+              </button>
               <Link
                 to="/my-projects"
                 className="flex items-center gap-1.5 rounded-xl border border-[#222634] bg-[#12151F] px-3.5 py-1.5 text-xs font-semibold text-[#F1F4F9] transition-colors hover:bg-[#151821] active:scale-95"
