@@ -68,12 +68,14 @@ const userSchema = new mongooes.Schema({
     type: String,
     default:
       "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png",
-  validate(value){
-    if(!validator.isURL(value)){
+    validate(value) {
+      if (!value) return;
+      if (value.startsWith("data:image/") || value.startsWith("blob:")) return;
+      if (!validator.isURL(value)) {
         throw new Error("Invalid URL");
-    }
-}
+      }
     },
+  },
   about: {
     type: String,
     default: "this is the default about text.",
