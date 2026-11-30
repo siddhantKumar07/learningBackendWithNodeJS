@@ -21,15 +21,27 @@
   --color-primary: #4F6BED;
   --color-primary-hover: #405BD0;
   --color-secondary: #161B22;
+
+  --color-brand-orange: #E8602E;
+  --color-brand-orange-hover: #D34F1F;
+  --color-peach-surface: #FFF3EF;
 }
 
 /* Global resets for clean developer UI */
 body {
   background-color: #0B0D10;
   color: #E6EAF0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: "Space Grotesk", "Syne", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-body {
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* Scrollbar styling - minimal, dark, professional */
