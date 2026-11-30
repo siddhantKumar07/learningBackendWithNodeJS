@@ -54,7 +54,9 @@ const projectSchema = new mongoose.Schema(
       type: String,
       default: null,
       validate(value) {
-        if (value && !validator.isURL(value)) throw new Error("Invalid cover image URL");
+        if (!value || value.trim() === "") return;
+        if (value.startsWith("data:image/") || value.startsWith("blob:") || value.startsWith("/")) return;
+        if (!validator.isURL(value)) throw new Error("Invalid cover image URL");
       },
     },
     category: {
@@ -94,21 +96,24 @@ const projectSchema = new mongoose.Schema(
       type: String,
       default: null,
       validate(value) {
-        if (value && !validator.isURL(value)) throw new Error("Invalid GitHub URL");
+        if (!value || value.trim() === "") return;
+        if (!validator.isURL(value)) throw new Error("Invalid GitHub URL");
       },
     },
     liveUrl: {
       type: String,
       default: null,
       validate(value) {
-        if (value && !validator.isURL(value)) throw new Error("Invalid live URL");
+        if (!value || value.trim() === "") return;
+        if (!validator.isURL(value)) throw new Error("Invalid live URL");
       },
     },
     figmaUrl: {
       type: String,
       default: null,
       validate(value) {
-        if (value && !validator.isURL(value)) throw new Error("Invalid Figma URL");
+        if (!value || value.trim() === "") return;
+        if (!validator.isURL(value)) throw new Error("Invalid Figma URL");
       },
     },
     additionalLinks: { type: [additionalLinkSchema], default: [] },
