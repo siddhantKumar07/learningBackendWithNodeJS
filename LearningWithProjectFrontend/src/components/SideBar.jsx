@@ -18,18 +18,24 @@ import { clearFeed } from "../utils/feedSlice.js";
 import { base_url } from "../utils/constants.js";
 import { stopPresence } from "../utils/socketClient.js";
 import axios from "axios";
+import toast from "react-hot-toast";
 
-const SideBar = () => {
+const SideBar = ({ onItemClick, isMobileDrawer = false }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
   const [isCollapsed, setIsCollapsed] = useState(() => {
+    if (isMobileDrawer) return false;
     const saved = localStorage.getItem("devcollab_sidebar_collapsed");
     return saved !== null ? saved === "true" : true;
   });
 
+  // For mobile drawer, always keep expanded
+  const effectiveCollapsed = isMobileDrawer ? false : isCollapsed;
+
   const toggleCollapse = () => {
+    if (isMobileDrawer) return;
     setIsCollapsed((prev) => {
       const next = !prev;
       localStorage.setItem("devcollab_sidebar_collapsed", String(next));
@@ -38,15 +44,22 @@ const SideBar = () => {
   };
 
   const handleItemClick = () => {
-    setIsCollapsed(true);
-    localStorage.setItem("devcollab_sidebar_collapsed", "true");
+    if (onItemClick) {
+      onItemClick();
+    }
+    if (!isMobileDrawer) {
+      setIsCollapsed(true);
+      localStorage.setItem("devcollab_sidebar_collapsed", "true");
+    }
   };
 
   const handleLogOut = async () => {
     try {
       await axios.post(`${base_url}/logout`, {}, { withCredentials: true });
+      toast.success("Logged out successfully");
     } catch (err) {
       console.log(err);
+      toast.error("Logout failed. Please try again.");
     } finally {
       localStorage.removeItem("token");
       stopPresence();
@@ -79,30 +92,36 @@ const SideBar = () => {
 
   return (
     <aside
-      className={`flex h-full flex-col border-r border-[#2A313B] bg-[#0B0D10] text-[#E6EAF0] transition-all duration-200 ${
-        isCollapsed ? "w-16 px-2 py-4" : "w-60 px-3 py-4"
+      className={`flex h-full flex-col ${
+        isMobileDrawer
+          ? "w-full border-none bg-transparent px-3 py-4"
+          : `border-r border-[#222634] bg-[#0A0C11] text-[#F1F4F9] transition-all duration-200 ${
+              effectiveCollapsed ? "w-16 px-2 py-4" : "w-60 px-3 py-4"
+            }`
       }`}
     >
-      {/* Top Header with ChatGPT-style PanelLeft toggle */}
-      <div
-        className={`mb-3 flex items-center ${
-          isCollapsed ? "justify-center" : "justify-between px-2"
-        }`}
-      >
-        {!isCollapsed && (
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#717C8A]">
-            Menu
-          </span>
-        )}
-        <button
-          type="button"
-          onClick={toggleCollapse}
-          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="rounded-lg p-2 text-[#9AA4B2] hover:bg-[#161B22] hover:text-[#E6EAF0] transition-colors"
+      {/* Top Header with ChatGPT-style PanelLeft toggle (hidden on mobile drawer) */}
+      {!isMobileDrawer && (
+        <div
+          className={`mb-3 flex items-center ${
+            effectiveCollapsed ? "justify-center" : "justify-between px-2"
+          }`}
         >
-          <PanelLeft size={20} />
-        </button>
-      </div>
+          {!effectiveCollapsed && (
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#6C7484]">
+              Menu
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={toggleCollapse}
+            title={effectiveCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="rounded-lg p-2 text-[#9FA7B6] hover:bg-[#151821] hover:text-[#F1F4F9] transition-colors"
+          >
+            <PanelLeft size={19} />
+          </button>
+        </div>
+      )}
 
       <nav className="space-y-1">
         {menuItems.map((item) => {
@@ -115,29 +134,29 @@ const SideBar = () => {
               onClick={handleItemClick}
               title={item.label}
               aria-current={active ? "page" : undefined}
-              className={`group relative flex items-center rounded-lg transition-all duration-150 cursor-pointer active:scale-90 ${
-                isCollapsed
+              className={`group relative flex items-center rounded-xl transition-all duration-150 cursor-pointer active:scale-95 ${
+                effectiveCollapsed
                   ? "justify-center p-2.5 my-1"
-                  : "w-full gap-3 px-3 py-2.5 text-sm font-medium"
+                  : "w-full gap-3 px-3 py-2.5 text-xs font-semibold"
               } ${
                 active
-                  ? "bg-[#1C222B] text-[#E6EAF0] border border-[#2A313B]"
-                  : "text-[#9AA4B2] hover:bg-[#161B22] hover:text-[#E6EAF0] border border-transparent"
+                  ? "bg-[#151821] text-white border border-[#E8602E]/30 shadow-sm"
+                  : "text-[#9FA7B6] hover:bg-[#12151F] hover:text-white border border-transparent"
               }`}
             >
               <Icon
-                size={20}
-                strokeWidth={active ? 2 : 1.7}
-                className={active ? "text-[#4F6BED]" : "text-[#717C8A] group-hover:text-[#9AA4B2]"}
+                size={18}
+                strokeWidth={active ? 2.2 : 1.7}
+                className={active ? "text-[#E8602E]" : "text-[#6C7484] group-hover:text-[#9FA7B6]"}
               />
 
-              {!isCollapsed && <span className="truncate">{item.label}</span>}
+              {!effectiveCollapsed && <span className="truncate">{item.label}</span>}
 
               {item.label === "Messages" && unreadTotal > 0 && (
-                isCollapsed ? (
-                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#4F6BED]" />
+                effectiveCollapsed ? (
+                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#E8602E]" />
                 ) : (
-                  <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#4F6BED] px-1.5 text-[10px] font-semibold text-white">
+                  <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E8602E] px-1.5 text-[10px] font-bold text-white">
                     {unreadTotal > 99 ? "99+" : unreadTotal}
                   </span>
                 )
@@ -147,26 +166,26 @@ const SideBar = () => {
         })}
       </nav>
 
-      <div className="mt-auto border-t border-[#2A313B] pt-3">
+      <div className="mt-auto border-t border-[#222634] pt-3">
         <button
           type="button"
           onClick={handleLogOut}
           title="Logout"
-          className={`cursor-pointer group flex items-center rounded-lg text-sm font-medium text-[#9AA4B2] transition-colors duration-150 hover:bg-[#1C222B] hover:text-[#D9534D] ${
-            isCollapsed ? "w-full justify-center p-2.5" : "w-full gap-3 px-3 py-2.5"
+          className={`cursor-pointer group flex items-center rounded-xl text-xs font-semibold text-[#9FA7B6] transition-colors duration-150 hover:bg-[#151821] hover:text-[#EF4444] ${
+            effectiveCollapsed ? "w-full justify-center p-2.5" : "w-full gap-3 px-3 py-2.5"
           }`}
         >
           <LogOut
-            size={20}
+            size={18}
             className="rotate-180 transition-transform duration-150"
           />
-          {!isCollapsed && <span>Logout</span>}
+          {!effectiveCollapsed && <span>Logout</span>}
         </button>
       </div>
 
-      {!isCollapsed && unreadTotal > 0 && (
-        <div className="mt-2 flex w-full items-center gap-2 rounded-lg border border-[#2A313B] bg-[#11151B] px-3 py-2 text-xs font-medium text-[#9AA4B2]">
-          <span className="h-2 w-2 rounded-full bg-[#4F6BED]" />
+      {!effectiveCollapsed && unreadTotal > 0 && (
+        <div className="mt-2 flex w-full items-center gap-2 rounded-xl border border-[#222634] bg-[#12151F] px-3 py-2 text-xs font-semibold text-[#9FA7B6]">
+          <span className="h-2 w-2 rounded-full bg-[#E8602E]" />
           <span>{unreadTotal} unread message{unreadTotal !== 1 ? "s" : ""}</span>
         </div>
       )}

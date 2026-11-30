@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 import { Compass, Heart, X } from "lucide-react";
 import axios from "axios";
+import toast from "react-hot-toast";
 import Card from "../components/Card.jsx";
 import { base_url } from "../utils/constants.js";
 import { addFeed, removeFeedUser } from "../utils/feedSlice.js";
@@ -50,15 +51,19 @@ const Feed = () => {
         {},
         { withCredentials: true },
       );
+      if (status === "interested") {
+        toast.success(`Connection request sent to ${user.firstName || "developer"}`);
+      }
     } catch (error) {
       console.error(error.response?.data?.message);
+      toast.error(error.response?.data?.message || "Failed to send request");
     }
   };
 
   if (loading) {
     return (
-      <main className="flex h-full min-h-0 w-full items-center justify-center bg-[#0B0D10]">
-        <span className="loading loading-spinner loading-lg text-[#4F6BED]" />
+      <main className="flex h-full min-h-0 w-full items-center justify-center bg-[#000000]">
+        <span className="loading loading-spinner loading-lg text-[#E8602E]" />
       </main>
     );
   }
@@ -67,18 +72,18 @@ const Feed = () => {
   const backUser = feedUser.at(-2);
 
   return (
-    <main className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#0B0D10] text-[#E6EAF0]">
-      <header className="relative z-10 flex shrink-0 items-center justify-between border-b border-[#2A313B] px-6 py-3.5">
+    <main className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#000000] text-[#F1F4F9] font-body selection:bg-[#E8602E]/30 selection:text-white">
+      <header className="relative z-10 flex shrink-0 items-center justify-between border-b border-[#222634] px-6 py-3.5 bg-[#000000]/60 backdrop-blur-md">
         <div className="flex items-center gap-3">
-          <div className="rounded-lg border border-[#2A313B] bg-[#161B22] p-2 text-[#4F6BED]">
+          <div className="rounded-xl border border-[#222634] bg-[#12151F] p-2 text-[#E8602E]">
             <Compass size={18} />
           </div>
 
           <div>
-            <h1 className="text-base font-bold tracking-tight text-[#E6EAF0]">
+            <h1 className="text-base font-bold font-display tracking-tight text-white">
               Discover Developers
             </h1>
-            <p className="text-xs text-[#9AA4B2]">
+            <p className="text-xs text-[#9FA7B6]">
               Swipe right to connect or left to skip
             </p>
           </div>

@@ -11,7 +11,7 @@ const Card = ({ user, show = false, size }) => {
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] shadow-xl ${size}`}
+      className={`group relative overflow-hidden rounded-2xl border border-[#222634] bg-[#0A0C11] shadow-2xl font-body ${size}`}
       style={{ contain: "layout paint", willChange: "transform" }}
     >
       <img
@@ -22,49 +22,49 @@ const Card = ({ user, show = false, size }) => {
         className="absolute inset-0 h-full w-full select-none object-cover"
       />
 
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D10] via-[#0B0D10]/50 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/60 to-transparent" />
 
       {show && (
         <div className="absolute left-3 right-3 top-3 flex justify-between">
-          <div className="flex items-center gap-1.5 rounded-md border border-[#22A06B]/40 bg-[#161B22]/90 px-2.5 py-1 text-xs font-semibold text-[#22A06B] backdrop-blur-sm">
+          <div className="flex items-center gap-1.5 rounded-xl border border-[#22C55E]/40 bg-[#0A0C11]/90 px-3 py-1 text-xs font-bold text-[#22C55E] backdrop-blur-md shadow-md">
             <Heart size={14} />
             Interested
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-md border border-[#D9534D]/40 bg-[#161B22]/90 px-2.5 py-1 text-xs font-semibold text-[#D9534D] backdrop-blur-sm">
+          <div className="flex items-center gap-1.5 rounded-xl border border-[#EF4444]/40 bg-[#0A0C11]/90 px-3 py-1 text-xs font-bold text-[#EF4444] backdrop-blur-md shadow-md">
             Skip
             <X size={14} />
           </div>
         </div>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 p-5 text-[#E6EAF0]">
-        <h2 className="text-xl font-bold capitalize tracking-tight text-[#E6EAF0]">
+      <div className="absolute inset-x-0 bottom-0 p-5 text-[#F1F4F9]">
+        <h2 className="text-xl font-bold font-display capitalize tracking-tight text-white">
           {firstName} {lastName}
         </h2>
 
         {user?.about && (
-          <p className="mt-1 line-clamp-2 text-xs text-[#9AA4B2]">
+          <p className="mt-1 line-clamp-2 text-xs text-[#9FA7B6] leading-relaxed">
             {user.about}
           </p>
         )}
 
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           {Array.isArray(user?.skills) && user.skills.length > 0 ? (
             user.skills.slice(0, 5).map((skill, index) => (
               <span
                 key={`${skill}-${index}`}
-                className="rounded-md border border-[#2A313B] bg-[#161B22]/90 px-2 py-0.5 text-[11px] font-medium text-[#E6EAF0]"
+                className="rounded-lg border border-[#222634] bg-[#12151F]/90 px-2 py-0.5 text-[11px] font-mono text-[#F1F4F9]"
               >
                 {skill}
               </span>
             ))
           ) : (
-            <span className="text-xs text-[#717C8A]">No skills listed</span>
+            <span className="text-xs text-[#6C7484]">No skills listed</span>
           )}
         </div>
 
-        <div className="mt-3 flex justify-between border-t border-[#2A313B] pt-2.5 text-xs text-[#9AA4B2]">
+        <div className="mt-3.5 flex justify-between border-t border-[#222634] pt-2.5 text-xs text-[#9FA7B6]">
           <span>{user?.age ? `${user.age} yrs` : "Age not specified"}</span>
           <span className="capitalize">{user?.gender || "Not specified"}</span>
         </div>

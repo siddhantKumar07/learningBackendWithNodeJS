@@ -4,33 +4,33 @@
 }
 
 @theme {
-  --color-canvas-default: #0B0D10;
-  --color-canvas-subtle: #11151B;
-  --color-surface-card: #161B22;
-  --color-surface-elevated: #1C222B;
-  --color-surface-border: #2A313B;
-  --color-accent-primary: #4F6BED;
-  --color-accent-hover: #405BD0;
-  --color-text-primary: #E6EAF0;
-  --color-text-secondary: #9AA4B2;
-  --color-text-muted: #717C8A;
-  --color-state-success: #22A06B;
-  --color-state-danger: #D9534D;
-  --color-state-warning: #D9A441;
+  --color-canvas-default: #000000;
+  --color-canvas-subtle: #090A0D;
+  --color-surface-card: #0F1117;
+  --color-surface-elevated: #151821;
+  --color-surface-border: #222634;
+  --color-accent-primary: #E8602E;
+  --color-accent-hover: #D34F1F;
+  --color-text-primary: #F1F4F9;
+  --color-text-secondary: #9FA7B6;
+  --color-text-muted: #6C7484;
+  --color-state-success: #22C55E;
+  --color-state-danger: #EF4444;
+  --color-state-warning: #F59E0B;
 
-  --color-primary: #4F6BED;
-  --color-primary-hover: #405BD0;
-  --color-secondary: #161B22;
+  --color-primary: #E8602E;
+  --color-primary-hover: #D34F1F;
+  --color-secondary: #0F1117;
 
   --color-brand-orange: #E8602E;
   --color-brand-orange-hover: #D34F1F;
-  --color-peach-surface: #FFF3EF;
+  --color-peach-surface: #FFF6F2;
 }
 
 /* Global resets for clean developer UI */
 body {
-  background-color: #0B0D10;
-  color: #E6EAF0;
+  background-color: #000000;
+  color: #F1F4F9;
   font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

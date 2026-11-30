@@ -1,17 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { base_url } from "../utils/constants.js";
 import { getSocket, subscribeToPresence } from "../utils/socketClient.js";
-import { Images, Smile } from "lucide-react";
+import { Images, Smile, ArrowLeft, Info, X } from "lucide-react";
 import AboutSection from "./AboutSection.jsx";
 import { markChatRead } from "../utils/unreadMessageSlice.js";
+import toast from "react-hot-toast";
 
 const EMPTY_CONNECTIONS = [];
 
 const ChatSection = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const chatRef = useRef(null);
   const socketRef = useRef(null);
@@ -30,6 +32,7 @@ const ChatSection = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [isReceiverTyping, setIsReceiverTyping] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState([]);
+  const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
 
   useEffect(() => {
     const unsubscribe = subscribeToPresence((users) => {
@@ -322,47 +325,68 @@ const ChatSection = () => {
   }
 
   return (
-    <div className="grid h-full min-h-0 w-full min-w-0 grid-cols-[minmax(0,1fr)_320px] overflow-hidden bg-[#11182b] text-[#dae2fd]">
-      <div className="flex min-h-0 min-w-0 flex-col overflow-hidden bg-[#0B0D10]">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#2A313B] bg-[#11151B] px-4">
+    <div className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-[#000000] text-[#F1F4F9] font-body">
+      {/* Main Conversation Column: flex-1, takes full width on mobile/tablet */}
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#000000]">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#222634] bg-[#0A0C11] px-4">
           <div className="flex items-center gap-3 min-w-0">
+            {/* Mobile Back Button: returns user to conversation list on mobile */}
+            <button
+              type="button"
+              onClick={() => navigate("/chat")}
+              aria-label="Back to conversations"
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#222634] bg-[#12151F] text-[#9FA7B6] hover:text-white md:hidden transition-colors"
+            >
+              <ArrowLeft size={16} />
+            </button>
+
             <div className="relative shrink-0">
               <img
                 src={receiver.photoUrl}
                 alt={`${receiver.firstName} profile`}
-                className="h-8 w-8 rounded-full object-cover ring-1 ring-[#2A313B]"
+                className="h-8 w-8 rounded-full object-cover ring-1 ring-[#222634]"
               />
               {isReceiverOnline && (
                 <span
                   title="Online"
-                  className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#11151B] bg-[#22A06B]"
+                  className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0A0C11] bg-[#22C55E]"
                 />
               )}
             </div>
 
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-bold capitalize text-[#E6EAF0]">
+              <h1 className="truncate text-sm font-bold capitalize text-white">
                 {receiver.firstName} {receiver.lastName}
               </h1>
               {isReceiverTyping ? (
-                <p className="flex items-center gap-1 text-[11px] font-medium text-[#4F6BED] animate-pulse">
+                <p className="flex items-center gap-1 text-[11px] font-bold text-[#E8602E] animate-pulse">
                   typing...
                 </p>
               ) : (
-                <p className="text-[11px] text-[#717C8A]">
+                <p className="text-[11px] text-[#6C7484]">
                   {isReceiverOnline ? "Active now" : "Offline"}
                 </p>
               )}
             </div>
           </div>
+
+          {/* Toggle About profile info button on smaller screens (< xl) */}
+          <button
+            type="button"
+            onClick={() => setMobileInfoOpen((v) => !v)}
+            title="Toggle user info"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#222634] bg-[#12151F] text-[#9FA7B6] hover:text-white xl:hidden transition-colors"
+          >
+            {mobileInfoOpen ? <X size={16} /> : <Info size={16} />}
+          </button>
         </header>
 
         <section
           ref={chatRef}
-          className="min-h-0 flex-1 overflow-y-auto bg-[#0B0D10] px-4 py-5 sm:px-6"
+          className="min-h-0 flex-1 overflow-y-auto bg-[#000000] px-4 py-5 sm:px-6"
         >
           {!storeMessage.length && !isReceiverTyping ? (
-            <div className="flex h-full items-center justify-center text-center text-xs text-[#717C8A]">
+            <div className="flex h-full items-center justify-center text-center text-xs text-[#6C7484]">
               No messages yet. Send a message to start the conversation.
             </div>
           ) : (
@@ -399,10 +423,10 @@ const ChatSection = () => {
                       </p>
 
                       <div
-                        className={`rounded-xl px-3.5 py-2 text-xs leading-relaxed shadow-sm break-words ${
+                        className={`rounded-2xl px-4 py-2.5 text-xs leading-relaxed shadow-md break-words ${
                           isSender
-                            ? "rounded-tr-xs bg-[#4F6BED] text-white"
-                            : "rounded-tl-xs bg-[#161B22] border border-[#2A313B] text-[#E6EAF0]"
+                            ? "rounded-tr-xs bg-gradient-to-r from-[#E8602E] to-[#C94717] text-white"
+                            : "rounded-tl-xs bg-[#12151F] border border-[#222634] text-[#F1F4F9]"
                         }`}
                       >
                         {data.message && <p>{data.message}</p>}
@@ -442,7 +466,7 @@ const ChatSection = () => {
                       <img
                         src={sender.photoUrl}
                         alt=""
-                        className="h-7 w-7 rounded-full object-cover ring-1 ring-[#2A313B]"
+                        className="h-7 w-7 rounded-full object-cover ring-1 ring-[#222634]"
                       />
                     )}
                   </div>
@@ -454,12 +478,12 @@ const ChatSection = () => {
                   <img
                     src={receiver.photoUrl}
                     alt=""
-                    className="h-7 w-7 rounded-full object-cover ring-1 ring-[#2A313B]"
+                    className="h-7 w-7 rounded-full object-cover ring-1 ring-[#222634]"
                   />
-                  <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-xs border border-[#2A313B] bg-[#161B22] px-3.5 py-2.5 shadow-sm">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#717C8A] animate-bounce [animation-delay:-0.3s]" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#717C8A] animate-bounce [animation-delay:-0.15s]" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#717C8A] animate-bounce" />
+                  <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-xs border border-[#222634] bg-[#12151F] px-3.5 py-2.5 shadow-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#E8602E] animate-bounce [animation-delay:-0.3s]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#E8602E] animate-bounce [animation-delay:-0.15s]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#E8602E] animate-bounce" />
                   </div>
                 </div>
               )}
@@ -472,11 +496,11 @@ const ChatSection = () => {
             event.preventDefault();
             sendMessage();
           }}
-          className="flex min-w-0 shrink-0 items-center gap-2 border-t border-[#2A313B] bg-[#11151B] p-3"
+          className="flex min-w-0 shrink-0 items-center gap-2 border-t border-[#222634] bg-[#0A0C11] p-3"
         >
           <label
             htmlFor="chat-file"
-            className="cursor-pointer rounded-lg p-2 text-[#717C8A] transition-colors hover:bg-[#161B22] hover:text-[#E6EAF0]"
+            className="cursor-pointer rounded-xl p-2 text-[#6C7484] transition-colors hover:bg-[#151821] hover:text-[#F1F4F9]"
             title="Attach file"
           >
             <Images size={16} />
@@ -491,19 +515,19 @@ const ChatSection = () => {
           />
 
           {selectedFile && (
-            <span className="max-w-36 truncate text-xs text-[#4F6BED]">
+            <span className="max-w-36 truncate text-xs text-[#E8602E] font-mono">
               {selectedFile.name}
             </span>
           )}
 
-          <div className="flex min-w-0 flex-1 items-center rounded-lg border border-[#2A313B] bg-[#0B0D10] px-3 focus-within:border-[#4F6BED]">
+          <div className="flex min-w-0 flex-1 items-center rounded-xl border border-[#222634] bg-[#12151F] px-3 focus-within:border-[#E8602E] focus-within:ring-1 focus-within:ring-[#E8602E]">
             <input
               value={newMessage}
               onChange={handleInputChange}
               placeholder="Write a message..."
-              className="h-9 min-w-0 flex-1 bg-transparent text-xs text-[#E6EAF0] outline-none placeholder:text-[#717C8A]"
+              className="h-9 min-w-0 flex-1 bg-transparent text-xs text-[#F1F4F9] outline-none placeholder:text-[#6C7484]"
             />
-            <Smile size={16} className="shrink-0 text-[#717C8A]" />
+            <Smile size={16} className="shrink-0 text-[#6C7484]" />
           </div>
 
           <button
@@ -511,18 +535,37 @@ const ChatSection = () => {
             disabled={
               isUploading || (!newMessage.trim() && !selectedFile)
             }
-            className="h-9 shrink-0 rounded-lg cursor-pointer bg-[#4F6BED] px-4 text-xs font-medium text-white transition-colors hover:bg-[#405BD0] disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-9 shrink-0 rounded-xl cursor-pointer bg-gradient-to-r from-[#E8602E] to-[#C94717] px-4 text-xs font-bold text-white shadow-md shadow-[#E8602E]/25 transition-all hover:shadow-[#E8602E]/40 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isUploading ? "Uploading..." : "Send"}
           </button>
         </form>
       </div>
 
-      <aside className="hidden h-full min-h-0 min-w-0 overflow-y-auto overflow-x-hidden border-l border-[#2A313B] bg-[#11151B] lg:block">
+      {/* About/Details panel: Permanent on desktop (xl:block), overlay modal/slide on smaller screens when toggled */}
+      <aside className="hidden h-full w-[300px] shrink-0 overflow-y-auto overflow-x-hidden border-l border-[#222634] bg-[#0A0C11] xl:block">
         <div className="w-full max-w-full overflow-hidden p-4">
           <AboutSection receiver={receiver} />
         </div>
       </aside>
+
+      {/* Mobile/Tablet slide-over about panel */}
+      {mobileInfoOpen && (
+        <div className="absolute inset-0 z-30 flex justify-end bg-black/60 backdrop-blur-sm xl:hidden">
+          <div className="h-full w-[300px] max-w-[85vw] border-l border-[#222634] bg-[#0A0C11] p-4 overflow-y-auto">
+            <div className="flex justify-end pb-2">
+              <button
+                type="button"
+                onClick={() => setMobileInfoOpen(false)}
+                className="rounded-lg p-1.5 text-[#9FA7B6] hover:bg-[#151821] hover:text-white"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <AboutSection receiver={receiver} />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

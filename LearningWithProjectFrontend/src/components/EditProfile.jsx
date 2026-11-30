@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useDispatch } from "react-redux";
-import { toast, Bounce, ToastContainer } from "react-toastify";
+import toast from "react-hot-toast";
 import { ImagePlus, Save, X } from "lucide-react";
 import Card from "./Card.jsx";
 import { base_url } from "../utils/constants.js";
@@ -74,20 +74,9 @@ const EditProfile = ({ user, setIsEditing }) => {
 
       dispatch(addUser(response.data.updatedUser));
       setIsEditing("");
-
-      toast.success("Profile updated successfully", {
-        position: "top-right",
-        autoClose: 1800,
-        theme: "dark",
-        transition: Bounce,
-      });
+      toast.success("Profile updated successfully");
     } catch (error) {
-      toast.error(error.response?.data?.message || "Update failed", {
-        position: "top-right",
-        autoClose: 2200,
-        theme: "dark",
-        transition: Bounce,
-      });
+      toast.error(error.response?.data?.message || "Failed to update profile");
     } finally {
       setIsSaving(false);
     }
@@ -250,8 +239,6 @@ const EditProfile = ({ user, setIsEditing }) => {
           />
         </aside>
       </section>
-
-      <ToastContainer />
     </main>
   );
 };

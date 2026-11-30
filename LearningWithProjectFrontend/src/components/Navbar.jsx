@@ -16,6 +16,7 @@ import {
   FolderKanban,
   ListTodo,
   Check,
+  Menu,
 } from "lucide-react";
 import { base_url } from "../utils/constants.js";
 import { removeUser } from "../utils/userSlice.js";
@@ -48,7 +49,7 @@ const showMessageToast = (navigate, message, senderId) => {
           toast.dismiss(toastItem.id);
           navigate(`/chat/${senderId}`);
         }}
-        className={`flex w-[340px] items-center gap-3 rounded-xl border border-[#2A313B] bg-[#161B22] p-3 text-left shadow-xl transition ${
+        className={`flex w-[340px] items-center gap-3 rounded-2xl border border-[#222634] bg-[#0A0C11] p-3.5 text-left shadow-2xl transition ${
           toastItem.visible
             ? "animate-in fade-in duration-150"
             : "animate-out fade-out duration-150"
@@ -60,17 +61,17 @@ const showMessageToast = (navigate, message, senderId) => {
           onError={(event) => {
             event.currentTarget.src = "/default-avatar.png";
           }}
-          className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-[#2A313B]"
+          className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-[#222634]"
         />
 
         <span className="min-w-0 flex-1">
           <span className="flex items-center justify-between gap-2">
-            <strong className="truncate text-xs font-semibold text-[#E6EAF0]">
+            <strong className="truncate text-xs font-bold text-[#F1F4F9]">
               {message.senderName || "New message"}
             </strong>
-            <span className="text-[10px] text-[#717C8A]">now</span>
+            <span className="text-[10px] text-[#6C7484] font-mono">now</span>
           </span>
-          <span className="mt-0.5 block truncate text-xs text-[#9AA4B2]">
+          <span className="mt-0.5 block truncate text-xs text-[#9FA7B6]">
             {message.message || "Sent an attachment"}
           </span>
         </span>
@@ -80,7 +81,7 @@ const showMessageToast = (navigate, message, senderId) => {
             event.stopPropagation();
             toast.dismiss(toastItem.id);
           }}
-          className="rounded-md p-1 text-[#717C8A] hover:bg-[#1C222B] hover:text-[#E6EAF0]"
+          className="rounded-lg p-1 text-[#6C7484] hover:bg-[#151821] hover:text-[#F1F4F9]"
         >
           <X size={15} />
         </span>
@@ -94,7 +95,7 @@ const showMessageToast = (navigate, message, senderId) => {
   );
 };
 
-const Navbar = () => {
+const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -165,11 +166,11 @@ const Navbar = () => {
         dispatch(addNotification(data.notification));
       }
       toast.custom(() => (
-        <div className="flex items-center gap-3 rounded-xl border border-[#2A313B] bg-[#161B22] p-3 text-[#E6EAF0] shadow-xl">
-          <span className="flex h-2 w-2 rounded-full bg-[#4F6BED]" />
+        <div className="flex items-center gap-3 rounded-2xl border border-[#222634] bg-[#0A0C11] p-3.5 text-[#F1F4F9] shadow-2xl">
+          <span className="flex h-2 w-2 rounded-full bg-[#E8602E]" />
           <div className="text-xs">
-            <p className="font-semibold text-[#E6EAF0]">{data.applicantName} requested to join</p>
-            <p className="text-[#9AA4B2]">{data.projectTitle}</p>
+            <p className="font-bold text-[#F1F4F9]">{data.applicantName} requested to join</p>
+            <p className="text-[#9FA7B6]">{data.projectTitle}</p>
           </div>
         </div>
       ), { duration: 5000 });
@@ -212,23 +213,23 @@ const Navbar = () => {
                 toast.dismiss(t.id);
                 navigate(`/projects/${data.projectId}/workspace/chat`);
               }}
-              className="flex items-center gap-3 rounded-xl border border-[#2A313B] bg-[#161B22] p-3 text-[#E6EAF0] shadow-xl cursor-pointer hover:border-[#4F6BED]/50 transition-colors"
+              className="flex items-center gap-3 rounded-2xl border border-[#222634] bg-[#0A0C11] p-3 text-[#F1F4F9] shadow-2xl cursor-pointer hover:border-[#E8602E]/50 transition-colors"
             >
               <img
                 src={data.senderPhoto || "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"}
                 alt={data.senderName}
-                className="h-8 w-8 rounded-full object-cover ring-1 ring-[#2A313B] flex-shrink-0"
+                className="h-8 w-8 rounded-full object-cover ring-1 ring-[#222634] flex-shrink-0"
                 onError={(e) => {
                   e.currentTarget.src =
                     "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
                 }}
               />
               <div className="text-xs min-w-0">
-                <p className="font-semibold text-[#E6EAF0] truncate">
+                <p className="font-bold text-[#F1F4F9] truncate">
                   {data.senderName}{" "}
-                  <span className="text-[#4F6BED] font-normal">in #{data.projectTitle}</span>
+                  <span className="text-[#E8602E] font-normal">in #{data.projectTitle}</span>
                 </p>
-                <p className="text-[#9AA4B2] truncate max-w-48">{data.message}</p>
+                <p className="text-[#9FA7B6] truncate max-w-48">{data.message}</p>
               </div>
             </div>
           ),
@@ -259,8 +260,10 @@ const Navbar = () => {
         {},
         { withCredentials: true },
       );
+      toast.success("Logged out successfully");
     } catch (error) {
       console.error(error);
+      toast.error("Logout failed. Please try again.");
     } finally {
       localStorage.removeItem("token");
       stopPresence();
@@ -326,27 +329,40 @@ const Navbar = () => {
   };
 
   const navClass = (active) =>
-    `flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all duration-150 cursor-pointer active:scale-90 ${
+    `flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-150 cursor-pointer active:scale-95 ${
       active
-        ? "bg-[#1C222B] text-[#E6EAF0] border border-[#2A313B]"
-        : "text-[#9AA4B2] hover:bg-[#161B22] hover:text-[#E6EAF0] border border-transparent"
+        ? "bg-[#151821] text-white border border-[#E8602E]/30 shadow-sm"
+        : "text-[#9FA7B6] hover:bg-[#12151F] hover:text-white border border-transparent"
     }`;
 
   if (!loggedInData) return null;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#2A313B] bg-[#0B0D10]/95 px-4 text-[#E6EAF0] backdrop-blur-md sm:px-8">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between">
-        <Link
-          to="/dashboard"
-          className="flex items-center transition-transform active:scale-90 cursor-pointer"
-        >
-          <img
-            src="/devcollab-logo.png"
-            alt="DevCollab"
-            className="h-7 md:h-7.5 w-auto object-contain"
-          />
-        </Link>
+    <header className="sticky top-0 z-50 border-b border-[#222634] bg-[#000000]/90 px-3 text-[#F1F4F9] backdrop-blur-xl sm:px-6 font-body">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          {onToggleMobileMenu && (
+            <button
+              type="button"
+              onClick={onToggleMobileMenu}
+              aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#222634] bg-[#12151F] text-[#9FA7B6] hover:bg-[#151821] hover:text-white lg:hidden transition-colors"
+            >
+              {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          )}
+
+          <Link
+            to="/dashboard"
+            className="flex items-center transition-transform active:scale-95 cursor-pointer shrink-0"
+          >
+            <img
+              src="/devcollab-logo.png"
+              alt="DevCollab"
+              className="h-7 sm:h-8 w-auto object-contain brightness-110"
+            />
+          </Link>
+        </div>
 
         <nav className="flex items-center gap-2">
           <Link
@@ -361,7 +377,7 @@ const Navbar = () => {
             to="/projects"
             className={`${navClass(location.pathname.startsWith("/projects"))} hidden md:flex`}
           >
-            <Layers size={18} />
+            <Layers size={17} />
             Projects
           </Link>
 
@@ -369,7 +385,7 @@ const Navbar = () => {
             to="/my-tasks"
             className={`${navClass(location.pathname === "/my-tasks")} hidden lg:flex`}
           >
-            <ListTodo size={18} />
+            <ListTodo size={17} />
             My Tasks
           </Link>
 
@@ -377,11 +393,11 @@ const Navbar = () => {
             to="/chat"
             className={`${navClass(isChatActive)} relative hidden md:flex`}
           >
-            <MessageCircle size={18} />
+            <MessageCircle size={17} />
             Chat
 
             {unreadTotal > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#4F6BED] px-1 text-[9px] font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E8602E] px-1 text-[9px] font-bold text-white">
                 {unreadTotal > 99 ? "99+" : unreadTotal}
               </span>
             )}
@@ -398,7 +414,7 @@ const Navbar = () => {
               aria-label={searchOpen ? "Close user search" : "Search users"}
               aria-expanded={searchOpen}
             >
-              {searchOpen ? <X size={18} /> : <Search size={18} />}
+              {searchOpen ? <X size={17} /> : <Search size={17} />}
               {searchOpen ? "Close" : "Search"}
             </button>
 
@@ -410,13 +426,13 @@ const Navbar = () => {
                   onClick={() => setSearchOpen(false)}
                   className="fixed inset-0 z-40 h-full w-full cursor-default"
                 />
-                <div className="absolute right-0 top-11 z-50 w-80 rounded-xl border border-[#2A313B] bg-[#161B22] p-3 shadow-xl">
+                <div className="absolute right-0 top-11 z-50 w-[min(calc(100vw-2rem),20rem)] rounded-2xl border border-[#222634] bg-[#0A0C11] p-3 shadow-2xl">
                 <input
                   autoFocus
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
                   placeholder="Search by name or skill..."
-                  className="w-full rounded-lg border border-[#2A313B] bg-[#11151B] px-3 py-1.5 text-xs text-[#E6EAF0] placeholder:text-[#717C8A] focus:border-[#4F6BED] focus:outline-none"
+                  className="w-full rounded-xl border border-[#222634] bg-[#12151F] px-3.5 py-2 text-xs text-[#F1F4F9] placeholder:text-[#6C7484] focus:border-[#E8602E] focus:outline-none focus:ring-1 focus:ring-[#E8602E]"
                 />
 
                 {searchTerm.trim() && (
@@ -425,14 +441,14 @@ const Navbar = () => {
                       searchResults.map((user) => (
                         <div
                           key={user._id}
-                          className="flex items-center gap-3 rounded-lg p-2 hover:bg-[#1C222B] transition-colors duration-150"
+                          className="flex items-center gap-3 rounded-xl p-2 hover:bg-[#151821] transition-colors duration-150"
                         >
                           <img
                             src={user.photoUrl}
                             alt=""
-                            className="h-8 w-8 rounded-full object-cover ring-1 ring-[#2A313B]"
+                            className="h-8 w-8 rounded-full object-cover ring-1 ring-[#222634]"
                           />
-                          <span className="min-w-0 flex-1 truncate text-xs font-medium capitalize text-[#E6EAF0]">
+                          <span className="min-w-0 flex-1 truncate text-xs font-semibold capitalize text-[#F1F4F9]">
                             {user.firstName} {user.lastName}
                           </span>
                           {user.connectionStatus === "accepted" ? (
@@ -441,7 +457,7 @@ const Navbar = () => {
                               title="Open chat"
                               aria-label={`Chat with ${user.firstName}`}
                               onClick={() => navigate(`/chat/${user._id}`)}
-                              className="rounded-md bg-[#22A06B] p-1.5 text-white hover:bg-[#1C8558] transition-colors"
+                              className="rounded-lg bg-[#22C55E] p-1.5 text-white hover:bg-[#1EA74F] transition-colors"
                             >
                               <MessageCircle size={14} />
                             </button>
@@ -497,7 +513,7 @@ const Navbar = () => {
             >
               <Bell size={20} />
               {notifUnreadCount > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#4F6BED] px-1 text-[9px] font-bold text-white">
+                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E8602E] px-1 text-[9px] font-bold text-white">
                   {notifUnreadCount > 9 ? "9+" : notifUnreadCount}
                 </span>
               )}
@@ -511,12 +527,12 @@ const Navbar = () => {
                   onClick={() => setNotifOpen(false)}
                   className="fixed inset-0 z-40 h-full w-full cursor-default"
                 />
-                <div className="absolute right-0 top-11 z-50 w-80 sm:w-96 overflow-hidden rounded-xl border border-[#2A313B] bg-[#161B22] shadow-2xl">
-                  <div className="flex items-center justify-between border-b border-[#2A313B] px-4 py-3 bg-[#11151B]">
+                <div className="absolute right-0 top-11 z-50 w-[min(calc(100vw-2rem),24rem)] overflow-hidden rounded-2xl border border-[#222634] bg-[#0A0C11] shadow-2xl">
+                  <div className="flex items-center justify-between border-b border-[#222634] px-4 py-3 bg-[#0E1017]">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-xs text-[#E6EAF0]">Notifications</span>
+                      <span className="font-bold text-xs text-[#F1F4F9]">Notifications</span>
                       {notifUnreadCount > 0 && (
-                        <span className="rounded-full bg-[#4F6BED]/15 border border-[#4F6BED]/30 px-2 py-0.2 text-[10px] font-medium text-[#4F6BED]">
+                        <span className="rounded-full bg-[#E8602E]/15 border border-[#E8602E]/30 px-2 py-0.2 text-[10px] font-bold text-[#E8602E]">
                           {notifUnreadCount} new
                         </span>
                       )}
@@ -524,16 +540,16 @@ const Navbar = () => {
                     {notifUnreadCount > 0 && (
                       <button
                         onClick={handleMarkAllRead}
-                        className="text-xs font-medium text-[#4F6BED] hover:underline"
+                        className="text-xs font-bold text-[#E8602E] hover:underline"
                       >
                         Mark all read
                       </button>
                     )}
                   </div>
 
-                  <div className="max-h-80 overflow-y-auto divide-y divide-[#2A313B]/40">
+                  <div className="max-h-80 overflow-y-auto divide-y divide-[#222634]/40">
                     {notifications.length === 0 ? (
-                      <p className="p-6 text-center text-xs text-[#717C8A]">
+                      <p className="p-6 text-center text-xs text-[#6C7484]">
                         No notifications yet
                       </p>
                     ) : (
@@ -552,29 +568,29 @@ const Navbar = () => {
                               navigate("/my-projects");
                             }
                           }}
-                          className={`flex items-start gap-3 p-3 transition cursor-pointer hover:bg-[#1C222B] ${
-                            !n.read ? "bg-[#1C222B]/60" : ""
+                          className={`flex items-start gap-3 p-3 transition cursor-pointer hover:bg-[#151821] ${
+                            !n.read ? "bg-[#151821]/60" : ""
                           }`}
                         >
                           <img
                             src={n.sender?.photoUrl || n.project?.coverImage}
                             alt=""
-                            className="h-8 w-8 rounded-full object-cover shrink-0 ring-1 ring-[#2A313B]"
+                            className="h-8 w-8 rounded-full object-cover shrink-0 ring-1 ring-[#222634]"
                             onError={(e) => {
                               e.currentTarget.src =
                                 "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
                             }}
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs text-[#E6EAF0] leading-snug">
+                            <p className="text-xs text-[#F1F4F9] leading-snug">
                               {n.message}
                             </p>
-                            <span className="text-[10px] text-[#717C8A] mt-1 block">
+                            <span className="text-[10px] text-[#6C7484] font-mono mt-1 block">
                               {new Date(n.createdAt).toLocaleDateString()}
                             </span>
                           </div>
                           {!n.read && (
-                            <span className="h-2 w-2 rounded-full bg-[#4F6BED] shrink-0 mt-1.5" />
+                            <span className="h-2 w-2 rounded-full bg-[#E8602E] shrink-0 mt-1.5" />
                           )}
                         </div>
                       ))

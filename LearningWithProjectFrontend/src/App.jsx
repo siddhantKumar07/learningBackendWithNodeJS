@@ -11,7 +11,6 @@ import Feed from "./pages/Feed.jsx";
 import Chat from "./pages/Chat.jsx";
 import PendingConnection from "./pages/PendingConnections.jsx";
 import ChatSection from "./components/ChatSection.jsx";
-import { ToastContainer, Bounce } from "react-toastify";
 import Connections from "./pages/Connection.jsx";
 import DescChat from "./components/DescChat.jsx";
 import { Toaster } from "react-hot-toast";
@@ -31,7 +30,42 @@ import MyTasks from "./pages/MyTasks.jsx";
 const App = () => {
   return (
     <>
-      <Toaster position="top-right" />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 3500,
+          style: {
+            background: "#0A0C11",
+            color: "#F1F4F9",
+            border: "1px solid #222634",
+            borderRadius: "12px",
+            fontSize: "12px",
+            fontFamily: "Manrope, sans-serif",
+            fontWeight: "500",
+            padding: "10px 14px",
+            boxShadow: "0 20px 40px rgba(0,0,0,0.6)",
+          },
+          success: {
+            iconTheme: {
+              primary: "#22C55E",
+              secondary: "#0A0C11",
+            },
+            style: {
+              borderColor: "rgba(34, 197, 94, 0.35)",
+            },
+          },
+          error: {
+            duration: 4500,
+            iconTheme: {
+              primary: "#EF4444",
+              secondary: "#0A0C11",
+            },
+            style: {
+              borderColor: "rgba(239, 68, 68, 0.35)",
+            },
+          },
+        }}
+      />
 
       <Provider store={store}>
         <Routes>
@@ -69,20 +103,6 @@ const App = () => {
           <Route path="/signup" element={<Signup />} />
         </Routes>
       </Provider>
-
-      <ToastContainer
-        position="top-right"
-        autoClose={2000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick={false}
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-        transition={Bounce}
-      />
     </>
   );
 };

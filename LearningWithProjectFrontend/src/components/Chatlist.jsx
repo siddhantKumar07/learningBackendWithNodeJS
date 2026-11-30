@@ -98,32 +98,32 @@ const Chatlist = () => {
   }, [sortedConnections, search]);
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#0B0D10] text-[#E6EAF0]">
-      <header className="shrink-0 border-b border-[#2A313B] p-3.5">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#0A0C11] text-[#F1F4F9] font-body">
+      <header className="shrink-0 border-b border-[#222634] p-3.5">
         <div className="mb-3 flex items-center gap-2.5">
           <img
             src={user?.photoUrl}
             alt="Your profile"
-            className="h-9 w-9 rounded-full object-cover ring-1 ring-[#2A313B]"
+            className="h-9 w-9 rounded-full object-cover ring-1 ring-[#222634]"
           />
 
           <div className="min-w-0">
-            <h2 className="truncate text-xs font-bold text-[#E6EAF0]">Chats</h2>
-            <p className="text-[11px] text-[#717C8A]">
+            <h2 className="truncate text-xs font-bold font-display text-[#F1F4F9]">Chats</h2>
+            <p className="text-[11px] text-[#6C7484]">
               {connections.length} conversation{connections.length !== 1 ? "s" : ""}
             </p>
           </div>
         </div>
 
-        <label className="flex items-center gap-2 rounded-lg border border-[#2A313B] bg-[#11151B] px-2.5 transition-colors focus-within:border-[#4F6BED]">
-          <Search size={14} className="shrink-0 text-[#717C8A]" />
+        <label className="flex items-center gap-2 rounded-xl border border-[#222634] bg-[#12151F] px-3 transition-all focus-within:border-[#E8602E] focus-within:ring-1 focus-within:ring-[#E8602E]">
+          <Search size={14} className="shrink-0 text-[#6C7484]" />
 
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search conversations..."
-            className="h-8 min-w-0 flex-1 bg-transparent text-xs text-[#E6EAF0] outline-none placeholder:text-[#717C8A]"
+            className="h-8.5 min-w-0 flex-1 bg-transparent text-xs text-[#F1F4F9] outline-none placeholder:text-[#6C7484]"
           />
         </label>
       </header>
@@ -131,10 +131,10 @@ const Chatlist = () => {
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
         {loading ? (
           <div className="flex justify-center py-8">
-            <span className="loading loading-spinner loading-sm text-[#717C8A]" />
+            <span className="loading loading-spinner loading-sm text-[#E8602E]" />
           </div>
         ) : (
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             {filteredConnections.map((connection) => {
               const preview = chatPreview[String(connection._id)];
               const previewText =
@@ -151,10 +151,10 @@ const Chatlist = () => {
                   key={connection._id}
                   to={chatPath}
                   onClick={() => dispatch(markChatRead(String(connection._id)))}
-                  className={`flex w-full items-center gap-2.5 rounded-lg border p-2.5 transition-colors duration-150 ${
+                  className={`flex w-full items-center gap-2.5 rounded-xl border p-2.5 transition-all duration-150 active:scale-95 ${
                     isSelected
-                      ? "border-[#2A313B] bg-[#1C222B]"
-                      : "border-transparent hover:bg-[#161B22]"
+                      ? "border-[#E8602E]/30 bg-[#151821] shadow-sm"
+                      : "border-transparent hover:bg-[#12151F]"
                   }`}
                 >
                   <div className="relative shrink-0">
@@ -162,13 +162,13 @@ const Chatlist = () => {
                       src={connection.photoUrl}
                       alt={`${connection.firstName} ${connection.lastName}`}
                       loading="lazy"
-                      className={`h-9 w-9 rounded-full object-cover ring-1 ring-[#2A313B]`}
+                      className={`h-9 w-9 rounded-full object-cover ring-1 ring-[#222634]`}
                     />
 
                     {isOnline && (
                       <span
                         title="Online"
-                        className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0B0D10] bg-[#22A06B]"
+                        className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0A0C11] bg-[#22C55E]"
                       />
                     )}
                   </div>
@@ -177,26 +177,26 @@ const Chatlist = () => {
                     <p
                       className={`truncate text-xs capitalize ${
                         isSelected
-                          ? "font-semibold text-[#E6EAF0]"
-                          : "font-medium text-[#9AA4B2]"
+                          ? "font-bold text-white"
+                          : "font-semibold text-[#9FA7B6]"
                       }`}
                     >
                       {connection.firstName} {connection.lastName}
                     </p>
 
                     {typingUsers[String(connection._id)] ? (
-                      <p className="mt-0.5 truncate text-[11px] font-medium text-[#4F6BED] animate-pulse">
+                      <p className="mt-0.5 truncate text-[11px] font-bold text-[#E8602E] animate-pulse">
                         typing...
                       </p>
                     ) : (
-                      <p className="mt-0.5 truncate text-[11px] text-[#717C8A]">
+                      <p className="mt-0.5 truncate text-[11px] text-[#6C7484]">
                         {previewText}
                       </p>
                     )}
                   </div>
 
                   {unread[String(connection._id)] > 0 && (
-                    <span className="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-[#4F6BED] px-1 text-[9px] font-bold text-white">
+                    <span className="flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-[#E8602E] px-1 text-[9px] font-bold text-white">
                       {unread[String(connection._id)] > 99
                         ? "99+"
                         : unread[String(connection._id)]}
