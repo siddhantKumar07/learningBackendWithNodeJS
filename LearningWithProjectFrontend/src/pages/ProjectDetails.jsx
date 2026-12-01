@@ -11,7 +11,8 @@ import {
 import axios from "axios";
 import toast from "react-hot-toast";
 import { base_url } from "../utils/constants";
-import { setCurrentProject } from "../utils/projectSlice";
+import { getSocket } from "../utils/socketClient";
+import { setCurrentProject, updateProjectInFeed } from "../utils/projectSlice";
 import ProjectStatusBadge from "../components/projects/ProjectStatusBadge";
 import JoinRequestModal from "../components/projects/JoinRequestModal";
 
@@ -71,6 +72,75 @@ const ProjectDetails = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
+  // Listen for live project membership & status updates via Socket.IO
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const onProjectUpdated = (data) => {
+      if (String(data?.project?._id) === String(projectId)) {
+        setProject(data.project);
+        dispatch(setCurrentProject(data.project));
+        if (currentUser?._id) {
+          const ownerId = String(data.project.owner?._id || data.project.owner);
+          const uid = String(currentUser._id);
+          const nowMember =
+            ownerId === uid ||
+            (data.project.members || []).some(
+              (m) => String(m.user?._id || m.user) === uid
+            );
+          setIsMember(nowMember);
+          if (nowMember) setRequestStatus("accepted");
+        }
+      }
+    };
+
+    const onRequestAccepted = (data) => {
+      if (String(data?.projectId || data?.project?._id) === String(projectId)) {
+        setIsMember(true);
+        setRequestStatus("accepted");
+        if (data.project) {
+          setProject(data.project);
+          dispatch(setCurrentProject(data.project));
+        } else {
+          fetchProject();
+        }
+      }
+    };
+
+    const onRequestRejected = (data) => {
+      if (String(data?.projectId) === String(projectId)) {
+        setRequestStatus("rejected");
+      }
+    };
+
+    const onMemberRemoved = (data) => {
+      if (String(data?.projectId || data?.project?._id) === String(projectId)) {
+        setIsMember(false);
+        setRequestStatus("none");
+        if (data.project) {
+          setProject(data.project);
+          dispatch(setCurrentProject(data.project));
+        } else {
+          fetchProject();
+        }
+      }
+    };
+
+    socket.on("project:updated", onProjectUpdated);
+    socket.on("project:requestAccepted", onRequestAccepted);
+    socket.on("project:requestRejected", onRequestRejected);
+    socket.on("project:memberRemoved", onMemberRemoved);
+
+    return () => {
+      socket.off("project:updated", onProjectUpdated);
+      socket.off("project:requestAccepted", onRequestAccepted);
+      socket.off("project:requestRejected", onRequestRejected);
+      socket.off("project:memberRemoved", onMemberRemoved);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId, currentUser?._id]);
+
   const handleBookmark = async () => {
     setBookmarkLoading(true);
     try {
@@ -105,8 +175,11 @@ const ProjectDetails = () => {
   const handleLeave = async () => {
     if (!window.confirm("Are you sure you want to leave this project team?")) return;
     try {
-      await axios.delete(`${base_url}/projects/${projectId}/leave`, { withCredentials: true });
+      const { data } = await axios.delete(`${base_url}/projects/${projectId}/leave`, { withCredentials: true });
       toast.success("You have left the project team");
+      if (data?.project) {
+        dispatch(updateProjectInFeed(data.project));
+      }
       fetchProject();
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to leave project");

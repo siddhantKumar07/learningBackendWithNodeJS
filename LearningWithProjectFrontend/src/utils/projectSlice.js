@@ -1,5 +1,45 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+const mergeUpdatedProject = (existing, updated) => ({
+  ...existing,
+  ...updated,
+  isBookmarked:
+    typeof existing.isBookmarked === "boolean"
+      ? existing.isBookmarked
+      : updated.isBookmarked,
+  isOwner:
+    typeof existing.isOwner === "boolean" ? existing.isOwner : updated.isOwner,
+  isMember:
+    typeof existing.isMember === "boolean" ? existing.isMember : updated.isMember,
+});
+
+const applyProjectUpdateEverywhere = (state, updated, extraFlags = {}) => {
+  if (!updated?._id) return;
+  const targetId = String(updated._id);
+  const lists = [
+    "exploreFeed",
+    "recommended",
+    "myProjects",
+    "joinedProjects",
+    "savedProjects",
+    "bookmarked",
+  ];
+  lists.forEach((listKey) => {
+    const arr = state[listKey];
+    if (!Array.isArray(arr)) return;
+    const idx = arr.findIndex((p) => String(p._id) === targetId);
+    if (idx !== -1) {
+      arr[idx] = { ...mergeUpdatedProject(arr[idx], updated), ...extraFlags };
+    }
+  });
+  if (state.currentProject && String(state.currentProject._id) === targetId) {
+    state.currentProject = {
+      ...mergeUpdatedProject(state.currentProject, updated),
+      ...extraFlags,
+    };
+  }
+};
+
 const projectSlice = createSlice({
   name: "projects",
   initialState: {
@@ -92,9 +132,69 @@ const projectSlice = createSlice({
       state.recommendedLoaded = false;
     },
     updateProjectInFeed: (state, action) => {
-      const updated = action.payload;
-      const idx = state.exploreFeed.findIndex((p) => p._id === updated._id);
-      if (idx !== -1) state.exploreFeed[idx] = updated;
+      applyProjectUpdateEverywhere(state, action.payload);
+    },
+    handleProjectAcceptedInState: (state, action) => {
+      const { project, projectId, requestId } = action.payload || {};
+      const pid = String(project?._id || projectId || "");
+
+      if (Array.isArray(state.myRequests)) {
+        state.myRequests = state.myRequests.map((req) => {
+          const matchesId = requestId && String(req._id) === String(requestId);
+          const matchesProj =
+            pid && String(req.project?._id || req.project) === pid && req.status === "pending";
+          return matchesId || matchesProj ? { ...req, status: "accepted" } : req;
+        });
+      }
+
+      if (project) {
+        if (state.joinedProjectsLoaded) {
+          const exists = state.joinedProjects.some((p) => String(p._id) === pid);
+          if (exists) {
+            state.joinedProjects = state.joinedProjects.map((p) =>
+              String(p._id) === pid ? mergeUpdatedProject(p, project) : p
+            );
+          } else {
+            state.joinedProjects.unshift(project);
+          }
+        }
+        applyProjectUpdateEverywhere(state, project, { isMember: true });
+      } else {
+        state.joinedProjectsLoaded = false;
+      }
+    },
+    handleProjectRejectedInState: (state, action) => {
+      const { projectId, requestId } = action.payload || {};
+      const pid = String(projectId || "");
+      if (Array.isArray(state.myRequests)) {
+        state.myRequests = state.myRequests.map((req) => {
+          const matchesId = requestId && String(req._id) === String(requestId);
+          const matchesProj =
+            pid && String(req.project?._id || req.project) === pid && req.status === "pending";
+          return matchesId || matchesProj ? { ...req, status: "rejected" } : req;
+        });
+      }
+    },
+    handleProjectRemovedInState: (state, action) => {
+      const { project, projectId } = action.payload || {};
+      const pid = String(project?._id || projectId || "");
+      if (pid) {
+        state.joinedProjects = state.joinedProjects.filter((p) => String(p._id) !== pid);
+      }
+      if (project) {
+        applyProjectUpdateEverywhere(state, project, { isMember: false });
+      } else {
+        state.exploreLoaded = false;
+      }
+    },
+    incrementPendingRequestInMyProjects: (state, action) => {
+      const pid = String(action.payload?.projectId || "");
+      if (!pid || !Array.isArray(state.myProjects)) return;
+      const idx = state.myProjects.findIndex((p) => String(p._id) === pid);
+      if (idx !== -1) {
+        state.myProjects[idx].pendingRequestCount =
+          (state.myProjects[idx].pendingRequestCount || 0) + 1;
+      }
     },
     removeProjectFromMy: (state, action) => {
       state.myProjects = state.myProjects.filter((p) => p._id !== action.payload);
@@ -104,11 +204,12 @@ const projectSlice = createSlice({
       // Update in explore feed
       const feedIdx = state.exploreFeed.findIndex((p) => p._id === projectId);
       if (feedIdx !== -1) {
-        // We don't store full bookmarks array in feed, just update isBookmarked flag if present
+        state.exploreFeed[feedIdx].isBookmarked = bookmarked;
       }
       // Update bookmarked list
       if (!bookmarked) {
         state.bookmarked = state.bookmarked.filter((p) => p._id !== projectId);
+        state.savedProjects = state.savedProjects.filter((p) => p._id !== projectId);
       }
     },
   },
@@ -119,7 +220,9 @@ export const {
   setMyRequests, setSavedProjects,
   setCurrentProject, setRecommended, setBookmarked, setFilters, clearFilters,
   setProjectLoading, setProjectError, clearExploreFeed, invalidateProjectCache,
-  updateProjectInFeed, removeProjectFromMy, toggleBookmarkInState,
+  updateProjectInFeed, handleProjectAcceptedInState, handleProjectRejectedInState,
+  handleProjectRemovedInState, incrementPendingRequestInMyProjects,
+  removeProjectFromMy, toggleBookmarkInState,
 } = projectSlice.actions;
 
 export default projectSlice.reducer;

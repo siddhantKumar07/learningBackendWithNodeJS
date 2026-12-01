@@ -15,6 +15,9 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { removeUser } from "../utils/userSlice.js";
 import { clearFeed } from "../utils/feedSlice.js";
+import { clearConnections } from "../utils/connectionSlice.js";
+import { clearChatPreview } from "../utils/chatPreviewSlice.js";
+import { clearUnread } from "../utils/unreadMessageSlice.js";
 import { base_url } from "../utils/constants.js";
 import { stopPresence } from "../utils/socketClient.js";
 import axios from "axios";
@@ -65,6 +68,9 @@ const SideBar = ({ onItemClick, isMobileDrawer = false }) => {
       stopPresence();
       dispatch(removeUser());
       dispatch(clearFeed());
+      dispatch(clearConnections());
+      dispatch(clearChatPreview());
+      dispatch(clearUnread());
       navigate("/login");
     }
   };

@@ -82,6 +82,39 @@ const ProjectWorkspace = () => {
       socket.emit("project:join", { projectId, userId: currentUser._id });
     }
 
+    const onProjectUpdated = (data) => {
+      if (String(data?.project?._id) === String(projectId)) {
+        const updated = data.project;
+        setProject((prev) =>
+          prev
+            ? {
+                ...prev,
+                ...updated,
+                memberCount:
+                  updated.memberCount ??
+                  1 +
+                    (updated.members || []).filter(
+                      (m) =>
+                        String(m.user?._id || m.user) !==
+                        String(updated.owner?._id || updated.owner)
+                    ).length,
+              }
+            : updated
+        );
+      }
+    };
+
+    const onMemberRemoved = (data) => {
+      if (String(data?.projectId || data?.project?._id) === String(projectId)) {
+        navigate(`/projects/${projectId}`);
+      }
+    };
+
+    if (socket) {
+      socket.on("project:updated", onProjectUpdated);
+      socket.on("project:memberRemoved", onMemberRemoved);
+    }
+
     const unsubscribe = subscribeToPresence((ids) => {
       setOnlineUserIds(ids || []);
     });
@@ -89,10 +122,12 @@ const ProjectWorkspace = () => {
     return () => {
       if (socket) {
         socket.emit("project:leave", { projectId });
+        socket.off("project:updated", onProjectUpdated);
+        socket.off("project:memberRemoved", onMemberRemoved);
       }
       unsubscribe();
     };
-  }, [currentUser?._id, projectId]);
+  }, [currentUser?._id, projectId, navigate]);
 
   // Determine current active section
   const currentPath = location.pathname;

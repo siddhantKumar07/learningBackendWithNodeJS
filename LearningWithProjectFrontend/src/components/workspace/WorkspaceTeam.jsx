@@ -22,6 +22,7 @@ const WorkspaceTeam = () => {
 
   const [team, setTeam] = useState([]);
   const [loading, setLoading] = useState(true);
+  const memberSignature = `${project?._id}-${(project?.members || []).length}-${project?.memberCount || 0}`;
 
   useEffect(() => {
     const fetchTeam = async () => {
@@ -39,7 +40,7 @@ const WorkspaceTeam = () => {
     };
 
     fetchTeam();
-  }, [project._id]);
+  }, [project._id, memberSignature]);
 
   const handleOpenDirectChat = (memberId) => {
     if (!memberId) return;

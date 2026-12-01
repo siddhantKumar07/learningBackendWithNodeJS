@@ -1,28 +1,25 @@
 import axios from "axios";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { base_url } from "../utils/constants.js";
-import { useDispatch} from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { addConnection } from "../utils/connectionSlice.js";
 import Card from "../components/Card.jsx";
 
 const Connection = () => {
-    const [data, setData] = useState([]);
   const dispatch = useDispatch();
+  const data = useSelector((store) => store.connection) || [];
 
   useEffect(() => {
-      const handleConnection = async () => {
-    try {
-      const response = await axios.get(base_url + "/user/connections", {
-        withCredentials: true,
-      });
-      console.log(response.data.allConnections);
-      dispatch(addConnection(response.data.allConnections));
-      setData(response.data.allConnections);
-      console.log("connections", data);
-    } catch (err) {
-      console.log(err.response?.data?.message);
-    }
-  };
+    const handleConnection = async () => {
+      try {
+        const response = await axios.get(base_url + "/user/connections", {
+          withCredentials: true,
+        });
+        dispatch(addConnection(response.data.allConnections || []));
+      } catch (err) {
+        console.log(err.response?.data?.message);
+      }
+    };
     handleConnection();
   }, [dispatch]);
   return (

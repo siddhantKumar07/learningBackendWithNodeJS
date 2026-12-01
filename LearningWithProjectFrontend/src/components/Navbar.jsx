@@ -20,24 +20,36 @@ import {
 } from "lucide-react";
 import { base_url } from "../utils/constants.js";
 import { removeUser } from "../utils/userSlice.js";
-import { clearFeed } from "../utils/feedSlice.js";
+import { clearFeed, upsertUserInFeed, updateUserInFeed, removeFeedUser } from "../utils/feedSlice.js";
 import {
   clearAllUsers,
+  upsertUserInAllUsers,
   updateUserConnectionStatus,
 } from "../utils/allUsersSlice.js";
+import {
+  upsertConnection,
+  clearConnections,
+} from "../utils/connectionSlice.js";
 import {
   getSocket,
   startPresence,
   stopPresence,
 } from "../utils/socketClient.js";
-import { addUnreadMessage } from "../utils/unreadMessageSlice.js";
-import { updateChatPreview } from "../utils/chatPreviewSlice.js";
+import { addUnreadMessage, clearUnread } from "../utils/unreadMessageSlice.js";
+import { updateChatPreview, clearChatPreview } from "../utils/chatPreviewSlice.js";
 import {
   setNotifications,
   addNotification,
   markAllRead,
   clearNotifications,
 } from "../utils/notificationSlice.js";
+import {
+  updateProjectInFeed,
+  handleProjectAcceptedInState,
+  handleProjectRejectedInState,
+  handleProjectRemovedInState,
+  incrementPendingRequestInMyProjects,
+} from "../utils/projectSlice.js";
 import toast from "react-hot-toast";
 
 const showMessageToast = (navigate, message, senderId) => {
@@ -144,6 +156,12 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
     );
 
     const handleNotification = (message) => {
+      if (
+        message.receiverId &&
+        String(message.receiverId) !== String(loggedInData._id)
+      ) {
+        return;
+      }
       const senderId = String(message.senderId);
       const currentChatId = window.location.pathname.split("/")[2];
 
@@ -165,21 +183,42 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
       if (data.notification) {
         dispatch(addNotification(data.notification));
       }
-      toast.custom(() => (
-        <div className="flex items-center gap-3 rounded-2xl border border-[#222634] bg-[#0A0C11] p-3.5 text-[#F1F4F9] shadow-2xl">
-          <span className="flex h-2 w-2 rounded-full bg-[#E8602E]" />
-          <div className="text-xs">
-            <p className="font-bold text-[#F1F4F9]">{data.applicantName} requested to join</p>
-            <p className="text-[#9FA7B6]">{data.projectTitle}</p>
+      if (data.projectId) {
+        dispatch(incrementPendingRequestInMyProjects({ projectId: data.projectId }));
+      }
+      toast.custom(
+        (t) => (
+          <div
+            onClick={() => {
+              toast.dismiss(t.id);
+              if (data.projectId) {
+                navigate(`/projects/${data.projectId}/manage`);
+              }
+            }}
+            className="flex items-center gap-3 rounded-2xl border border-[#222634] bg-[#0A0C11] p-3.5 text-[#F1F4F9] shadow-2xl cursor-pointer hover:border-[#E8602E]/50 transition-colors"
+          >
+            <span className="flex h-2 w-2 rounded-full bg-[#E8602E]" />
+            <div className="text-xs">
+              <p className="font-bold text-[#F1F4F9]">{data.applicantName} requested to join</p>
+              <p className="text-[#9FA7B6]">{data.projectTitle}</p>
+            </div>
           </div>
-        </div>
-      ), { duration: 5000 });
+        ),
+        { duration: 5000 },
+      );
     };
 
     const handleProjectRequestAccepted = (data) => {
       if (data.notification) {
         dispatch(addNotification(data.notification));
       }
+      dispatch(
+        handleProjectAcceptedInState({
+          project: data.project,
+          projectId: data.projectId,
+          requestId: data.requestId,
+        }),
+      );
       toast.success(`You were accepted into "${data.projectTitle}"!`, { duration: 5000 });
     };
 
@@ -187,7 +226,29 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
       if (data.notification) {
         dispatch(addNotification(data.notification));
       }
+      dispatch(
+        handleProjectRejectedInState({
+          projectId: data.projectId,
+          requestId: data.requestId,
+        }),
+      );
       toast.error(`Your request to join "${data.projectTitle}" was not accepted.`, { duration: 5000 });
+    };
+
+    const handleProjectMemberRemoved = (data) => {
+      dispatch(
+        handleProjectRemovedInState({
+          project: data.project,
+          projectId: data.projectId,
+        }),
+      );
+      toast.error(`You were removed from "${data.projectTitle}".`, { duration: 5000 });
+    };
+
+    const handleProjectUpdated = (data) => {
+      if (data?.project) {
+        dispatch(updateProjectInFeed(data.project));
+      }
     };
 
     const handleWorkspaceMessage = (data) => {
@@ -238,18 +299,147 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
       }
     };
 
+    const handleConnectionRequestReceived = (data) => {
+      if (data.notification) {
+        dispatch(addNotification(data.notification));
+      }
+      toast.custom(
+        (t) => (
+          <div
+            onClick={() => {
+              toast.dismiss(t.id);
+              navigate("/pendingConnections");
+            }}
+            className="flex w-[320px] items-center gap-3 rounded-2xl border border-[#222634] bg-[#0A0C11] p-3.5 text-[#F1F4F9] shadow-2xl cursor-pointer hover:border-[#E8602E]/50 transition-colors"
+          >
+            <img
+              src={
+                data.senderPhotoUrl ||
+                "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png"
+              }
+              alt={data.senderName || "Developer"}
+              className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-[#222634]"
+              onError={(e) => {
+                e.currentTarget.src =
+                  "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png";
+              }}
+            />
+            <div className="min-w-0 flex-1 text-xs">
+              <p className="truncate font-bold capitalize text-[#F1F4F9]">
+                {data.senderName || "Someone"}
+              </p>
+              <p className="mt-0.5 text-[#9FA7B6]">Sent you a connection request</p>
+            </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                toast.dismiss(t.id);
+              }}
+              className="rounded-lg p-1 text-[#6C7484] hover:bg-[#151821] hover:text-[#F1F4F9]"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        ),
+        {
+          id: `conn-req-${data.requestId || data.senderId || Date.now()}`,
+          duration: 5000,
+          position: "top-right",
+        },
+      );
+    };
+
+    const handleConnectionRequestAccepted = (data) => {
+      if (data.notification) {
+        dispatch(addNotification(data.notification));
+      }
+      if (data.accepterId) {
+        dispatch(
+          updateUserConnectionStatus({
+            userId: data.accepterId,
+            status: "accepted",
+          }),
+        );
+      }
+      if (data.accepterUser) {
+        dispatch(upsertConnection(data.accepterUser));
+      } else if (data.accepterId) {
+        axios
+          .get(`${base_url}/user/profile/${data.accepterId}`, {
+            withCredentials: true,
+          })
+          .then((res) => {
+            if (res.data?.user) {
+              dispatch(upsertConnection(res.data.user));
+            }
+          })
+          .catch(() => {});
+      }
+      toast.success(
+        `${data.accepterName || "Someone"} accepted your connection request!`,
+        {
+          id: `conn-acc-${data.requestId || data.accepterId || Date.now()}`,
+          duration: 5000,
+        },
+      );
+    };
+
+    const handleConnectionAdded = (data) => {
+      if (data?.user?._id) {
+        dispatch(upsertConnection(data.user));
+        dispatch(
+          updateUserConnectionStatus({
+            userId: data.user._id,
+            status: "accepted",
+          }),
+        );
+        dispatch(removeFeedUser(data.user._id));
+      }
+    };
+
+    const handleUserSignedUp = (data) => {
+      const newUser = data?.user;
+      if (!newUser?._id) return;
+      if (String(newUser._id) === String(loggedInData?._id)) return;
+      dispatch(upsertUserInAllUsers(newUser));
+      dispatch(upsertUserInFeed(newUser));
+    };
+
+    const handleUserProfileUpdated = (data) => {
+      const updated = data?.user;
+      if (!updated?._id) return;
+      if (String(updated._id) === String(loggedInData?._id)) return;
+      dispatch(upsertUserInAllUsers(updated));
+      dispatch(updateUserInFeed(updated));
+    };
+
     notificationSocket.on("newMessageNotification", handleNotification);
     notificationSocket.on("project:joinRequest", handleProjectJoinRequest);
     notificationSocket.on("project:requestAccepted", handleProjectRequestAccepted);
     notificationSocket.on("project:requestRejected", handleProjectRequestRejected);
+    notificationSocket.on("project:memberRemoved", handleProjectMemberRemoved);
+    notificationSocket.on("project:updated", handleProjectUpdated);
     notificationSocket.on("workspace:newMessage", handleWorkspaceMessage);
+    notificationSocket.on("connection:requestReceived", handleConnectionRequestReceived);
+    notificationSocket.on("connection:requestAccepted", handleConnectionRequestAccepted);
+    notificationSocket.on("connection:added", handleConnectionAdded);
+    notificationSocket.on("user:signedUp", handleUserSignedUp);
+    notificationSocket.on("user:profileUpdated", handleUserProfileUpdated);
 
     return () => {
       notificationSocket.off("newMessageNotification", handleNotification);
       notificationSocket.off("project:joinRequest", handleProjectJoinRequest);
       notificationSocket.off("project:requestAccepted", handleProjectRequestAccepted);
       notificationSocket.off("project:requestRejected", handleProjectRequestRejected);
+      notificationSocket.off("project:memberRemoved", handleProjectMemberRemoved);
+      notificationSocket.off("project:updated", handleProjectUpdated);
       notificationSocket.off("workspace:newMessage", handleWorkspaceMessage);
+      notificationSocket.off("connection:requestReceived", handleConnectionRequestReceived);
+      notificationSocket.off("connection:requestAccepted", handleConnectionRequestAccepted);
+      notificationSocket.off("connection:added", handleConnectionAdded);
+      notificationSocket.off("user:signedUp", handleUserSignedUp);
+      notificationSocket.off("user:profileUpdated", handleUserProfileUpdated);
     };
   }, [loggedInData?._id, dispatch, navigate]);
 
@@ -270,6 +460,9 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
       dispatch(removeUser());
       dispatch(clearFeed());
       dispatch(clearAllUsers());
+      dispatch(clearConnections());
+      dispatch(clearChatPreview());
+      dispatch(clearUnread());
       dispatch(clearNotifications());
       navigate("/login");
     }
@@ -320,6 +513,7 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
           status: "interested",
         }),
       );
+      dispatch(removeFeedUser(userId));
       toast.success("Connection request sent");
     } catch (error) {
       toast.error(error.response?.data?.message || "Unable to send request");
@@ -558,7 +752,11 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
                           key={n._id}
                           onClick={() => {
                             setNotifOpen(false);
-                            if (n.type === "WORKSPACE_MESSAGE" && n.project?._id) {
+                            if (n.type === "CONNECTION_REQUEST") {
+                              navigate("/pendingConnections");
+                            } else if (n.type === "CONNECTION_ACCEPTED") {
+                              navigate("/connections");
+                            } else if (n.type === "WORKSPACE_MESSAGE" && n.project?._id) {
                               navigate(`/projects/${n.project._id}/workspace/chat`);
                             } else if (n.type?.startsWith("TASK_") && n.project?._id) {
                               navigate(`/projects/${n.project._id}/workspace/tasks`);

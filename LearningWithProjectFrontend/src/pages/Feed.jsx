@@ -6,16 +6,17 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import Card from "../components/Card.jsx";
 import { base_url } from "../utils/constants.js";
-import { addFeed, removeFeedUser } from "../utils/feedSlice.js";
+import { addFeed, removeFeedUser, getIsFeedFetched } from "../utils/feedSlice.js";
+import { updateUserConnectionStatus } from "../utils/allUsersSlice.js";
 
 const Feed = () => {
   const dispatch = useDispatch();
   const feedUser = useSelector((store) => store.feed);
   const [swipe, setSwipe] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!getIsFeedFetched());
 
   useEffect(() => {
-    if (feedUser.length) {
+    if (getIsFeedFetched()) {
       setLoading(false);
       return;
     }
@@ -51,6 +52,7 @@ const Feed = () => {
         {},
         { withCredentials: true },
       );
+      dispatch(updateUserConnectionStatus({ userId: user._id, status }));
       if (status === "interested") {
         toast.success(`Connection request sent to ${user.firstName || "developer"}`);
       }

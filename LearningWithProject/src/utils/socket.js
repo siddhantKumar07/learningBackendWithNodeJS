@@ -58,8 +58,17 @@ const intializeSocket = (server) => {
     // Immediately send online users to newly connected socket
     socket.emit("presence:update", Array.from(onlineUsers.keys()));
     socket.on("registerPresence", (userId) => {
-      socket.userId = String(userId);
-      socket.join(String(userId));
+      const nextUserId = String(userId);
+      if (socket.userId && socket.userId !== nextUserId) {
+        socket.leave(socket.userId);
+        const prevSockets = onlineUsers.get(socket.userId);
+        if (prevSockets) {
+          prevSockets.delete(socket.id);
+          if (prevSockets.size === 0) onlineUsers.delete(socket.userId);
+        }
+      }
+      socket.userId = nextUserId;
+      socket.join(nextUserId);
 
       const userSockets = onlineUsers.get(socket.userId) || new Set();
       userSockets.add(socket.id);

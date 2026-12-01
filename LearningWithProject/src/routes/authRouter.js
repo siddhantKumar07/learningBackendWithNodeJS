@@ -103,6 +103,26 @@ authRouter.post("/signUp", upload.single("image"), signupAuth, async (req, res) 
       about: data.about || undefined,
       photoUrl: photoUrl,
     });
+
+    try {
+      const { getIO } = require("../utils/socket");
+      const io = getIO();
+      if (io) {
+        io.emit("user:signedUp", {
+          user: {
+            _id: user._id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            photoUrl: user.photoUrl,
+            age: user.age,
+            gender: user.gender,
+            skills: user.skills || [],
+            about: user.about,
+          },
+        });
+      }
+    } catch (_) {}
+
     res.status(200).json({
       message: "User created successfully",
       user: user,

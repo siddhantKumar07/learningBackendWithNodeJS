@@ -19,6 +19,7 @@ import {
   setMyRequests,
   setSavedProjects,
   removeProjectFromMy,
+  updateProjectInFeed,
   invalidateProjectCache,
 } from "../utils/projectSlice";
 
@@ -75,7 +76,13 @@ const MyProjects = () => {
   useEffect(() => {
     fetchTabContent();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab]);
+  }, [
+    activeTab,
+    myProjectsLoaded,
+    joinedProjectsLoaded,
+    myRequestsLoaded,
+    savedProjectsLoaded,
+  ]);
 
   const handleCancelRequest = async (projectId, requestId) => {
     if (!window.confirm("Are you sure you want to cancel this join request?")) return;
@@ -97,11 +104,14 @@ const MyProjects = () => {
     if (!window.confirm(`Are you sure you want to leave "${projectTitle}"?`)) return;
     setActionLoading(projectId);
     try {
-      await axios.delete(`${base_url}/projects/${projectId}/leave`, {
+      const { data } = await axios.delete(`${base_url}/projects/${projectId}/leave`, {
         withCredentials: true,
       });
       toast.success("You have left the project team");
       dispatch(setJoinedProjects(joinedProjects.filter((p) => p._id !== projectId)));
+      if (data?.project) {
+        dispatch(updateProjectInFeed(data.project));
+      }
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to leave project");
     } finally {

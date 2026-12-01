@@ -12,8 +12,10 @@ const unreadSlice = createSlice({
     markChatRead: (state, action) => {
       delete state[String(action.payload)];
     },
+
+    clearUnread: () => ({}),
   },
 });
 
-export const { addUnreadMessage, markChatRead } = unreadSlice.actions;
+export const { addUnreadMessage, markChatRead, clearUnread } = unreadSlice.actions;
 export default unreadSlice.reducer;

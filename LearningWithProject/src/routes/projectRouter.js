@@ -28,6 +28,30 @@ const emitToUser = (userId, event, data) => {
   } catch (_) {}
 };
 
+const broadcastEvent = (event, data) => {
+  try {
+    const { getIO } = require("../utils/socket");
+    const io = getIO();
+    if (io) io.emit(event, data);
+  } catch (_) {}
+};
+
+const buildCleanProject = async (projectDoc) => {
+  await projectDoc.populate("owner", "firstName lastName photoUrl skills about");
+  await projectDoc.populate("members.user", "firstName lastName photoUrl skills about");
+  const cleanProject = projectDoc.toObject();
+  const ownerId = String(cleanProject.owner?._id || cleanProject.owner);
+  cleanProject.members = (cleanProject.members || []).filter(
+    (m) => String(m.user?._id || m.user) !== ownerId
+  );
+  cleanProject.memberCount = 1 + cleanProject.members.length;
+  cleanProject.pendingRequestCount = await ProjectJoinRequest.countDocuments({
+    project: projectDoc._id,
+    status: "pending",
+  });
+  return cleanProject;
+};
+
 const createNotification = async (data) => {
   try {
     return await Notification.create(data);
@@ -576,9 +600,11 @@ projectRouter.post("/projects/:projectId/request", userAuth, async (req, res) =>
     // Real-time notification
     emitToUser(project.owner, "project:joinRequest", {
       notification: notif,
+      projectId: String(project._id),
       projectTitle: project.title,
-      applicantName: `${req.user.firstName} ${req.user.lastName || ""}`,
+      applicantName: `${req.user.firstName} ${req.user.lastName || ""}`.trim(),
       applicantPhoto: req.user.photoUrl,
+      requestId: String(joinRequest._id),
     });
 
     return res.status(201).json({ message: "Join request submitted successfully", request: joinRequest });
@@ -668,7 +694,7 @@ projectRouter.patch("/projects/:projectId/requests/:requestId/accept", userAuth,
     await project.save();
     await joinRequest.save();
 
-    await project.populate("members.user", "firstName lastName photoUrl skills about");
+    const cleanProject = await buildCleanProject(project);
 
     // Notify applicant
     const notif = await createNotification({
@@ -683,10 +709,18 @@ projectRouter.patch("/projects/:projectId/requests/:requestId/accept", userAuth,
     emitToUser(joinRequest.applicant, "project:requestAccepted", {
       notification: notif,
       projectTitle: project.title,
-      projectId: project._id,
+      projectId: String(project._id),
+      requestId: String(joinRequest._id),
+      project: cleanProject,
     });
 
-    return res.status(200).json({ message: "Request accepted. User added to team.", project, joinRequest });
+    broadcastEvent("project:updated", { project: cleanProject });
+
+    return res.status(200).json({
+      message: "Request accepted. User added to team.",
+      project: cleanProject,
+      joinRequest,
+    });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
@@ -723,6 +757,8 @@ projectRouter.patch("/projects/:projectId/requests/:requestId/reject", userAuth,
     emitToUser(joinRequest.applicant, "project:requestRejected", {
       notification: notif,
       projectTitle: project.title,
+      projectId: String(project._id),
+      requestId: String(joinRequest._id),
     });
 
     return res.status(200).json({ message: "Request rejected", joinRequest });
@@ -793,6 +829,8 @@ projectRouter.delete("/projects/:projectId/members/:memberId", userAuth, async (
       { status: "canceled" }
     );
 
+    const cleanProject = await buildCleanProject(project);
+
     await createNotification({
       recipient: memberId,
       sender: req.user._id,
@@ -801,9 +839,15 @@ projectRouter.delete("/projects/:projectId/members/:memberId", userAuth, async (
       message: `You have been removed from the project "${project.title}"`,
     });
 
-    emitToUser(memberId, "project:memberRemoved", { projectTitle: project.title, projectId: project._id });
+    emitToUser(memberId, "project:memberRemoved", {
+      projectTitle: project.title,
+      projectId: String(project._id),
+      project: cleanProject,
+    });
 
-    return res.status(200).json({ message: "Member removed successfully", project });
+    broadcastEvent("project:updated", { project: cleanProject });
+
+    return res.status(200).json({ message: "Member removed successfully", project: cleanProject });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
@@ -849,7 +893,10 @@ projectRouter.delete("/projects/:projectId/leave", userAuth, async (req, res) =>
       { status: "canceled" }
     );
 
-    return res.status(200).json({ message: "You have left the project" });
+    const cleanProject = await buildCleanProject(project);
+    broadcastEvent("project:updated", { project: cleanProject });
+
+    return res.status(200).json({ message: "You have left the project", project: cleanProject });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }

@@ -47,6 +47,7 @@ const Login = () => {
       );
 
       if (response.data.message === "login successful") {
+        dispatch({ type: "store/resetAll" });
         const token = response.data.token;
         if (token) {
           localStorage.setItem("token", token);

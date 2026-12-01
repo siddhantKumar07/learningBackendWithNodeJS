@@ -19,6 +19,8 @@ const notificationSchema = new mongoose.Schema(
         "TASK_STATUS_UPDATED",
         "TASK_COMMENT",
         "WORKSPACE_MESSAGE",
+        "CONNECTION_REQUEST",
+        "CONNECTION_ACCEPTED",
       ],
     },
     project: { type: mongoose.Schema.Types.ObjectId, ref: "project", default: null },

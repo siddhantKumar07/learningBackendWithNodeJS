@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import {
   ArrowLeft, Check, X, Users, UserCheck, Trash2, Mail,
   Clock, ShieldAlert, Sparkles, ExternalLink
@@ -7,11 +8,14 @@ import {
 import axios from "axios";
 import toast from "react-hot-toast";
 import { base_url } from "../utils/constants";
+import { getSocket } from "../utils/socketClient";
+import { updateProjectInFeed, setCurrentProject } from "../utils/projectSlice";
 import ProjectStatusBadge from "../components/projects/ProjectStatusBadge";
 
 const ProjectManage = () => {
   const { projectId } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const [project, setProject] = useState(null);
   const [requests, setRequests] = useState([]);
@@ -46,14 +50,46 @@ const ProjectManage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
+  // Real-time refresh when new join requests arrive or project updates
+  useEffect(() => {
+    const socket = getSocket();
+    if (!socket) return;
+
+    const onJoinRequest = (data) => {
+      if (String(data?.projectId) === String(projectId)) {
+        fetchData();
+      }
+    };
+
+    const onProjectUpdated = (data) => {
+      if (String(data?.project?._id) === String(projectId)) {
+        setProject(data.project);
+      }
+    };
+
+    socket.on("project:joinRequest", onJoinRequest);
+    socket.on("project:updated", onProjectUpdated);
+
+    return () => {
+      socket.off("project:joinRequest", onJoinRequest);
+      socket.off("project:updated", onProjectUpdated);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projectId]);
+
   const handleAccept = async (requestId) => {
     setProcessingId(requestId);
     try {
-      await axios.patch(
+      const { data } = await axios.patch(
         `${base_url}/projects/${projectId}/requests/${requestId}/accept`,
         {},
         { withCredentials: true }
       );
+      if (data?.project) {
+        setProject(data.project);
+        dispatch(updateProjectInFeed(data.project));
+        dispatch(setCurrentProject(data.project));
+      }
       toast.success("Applicant accepted into the team!");
       fetchData();
     } catch (err) {
@@ -85,10 +121,15 @@ const ProjectManage = () => {
     if (!window.confirm(`Are you sure you want to remove ${memberName} from the team?`)) return;
     setRemovingMemberId(memberId);
     try {
-      await axios.delete(
+      const { data } = await axios.delete(
         `${base_url}/projects/${projectId}/members/${memberId}`,
         { withCredentials: true }
       );
+      if (data?.project) {
+        setProject(data.project);
+        dispatch(updateProjectInFeed(data.project));
+        dispatch(setCurrentProject(data.project));
+      }
       toast.success("Member removed from the team");
       fetchData();
     } catch (err) {

@@ -73,6 +73,7 @@ profileRouter.patch(
         { new: true, runValidators: true },
       );
       const {
+        _id,
         firstName,
         lastName,
         age,
@@ -81,6 +82,26 @@ profileRouter.patch(
         about,
         skills = [],
       } = updatedUser;
+
+      try {
+        const { getIO } = require("../utils/socket");
+        const io = getIO();
+        if (io) {
+          io.emit("user:profileUpdated", {
+            user: {
+              _id,
+              firstName,
+              lastName,
+              age,
+              gender,
+              photoUrl,
+              about,
+              skills,
+            },
+          });
+        }
+      } catch (_) {}
+
       res.status(200).json({
         message: `${updatedUser.firstName} ${updatedUser.lastName}, your profile has been updated successfully`,
         updatedUser: {

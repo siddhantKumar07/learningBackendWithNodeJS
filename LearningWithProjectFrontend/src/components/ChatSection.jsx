@@ -7,6 +7,10 @@ import { getSocket, subscribeToPresence } from "../utils/socketClient.js";
 import { Images, Smile, ArrowLeft, Info, X } from "lucide-react";
 import AboutSection from "./AboutSection.jsx";
 import { markChatRead } from "../utils/unreadMessageSlice.js";
+import {
+  updateChatPreview,
+  clearChatPreviewForUser,
+} from "../utils/chatPreviewSlice.js";
 import toast from "react-hot-toast";
 
 const EMPTY_CONNECTIONS = [];
@@ -168,6 +172,19 @@ const ChatSection = () => {
         }));
 
         setStoreMessage(messages);
+        if (messages.length > 0) {
+          const lastMsg = messages[messages.length - 1];
+          dispatch(
+            updateChatPreview({
+              senderId: String(receiver._id),
+              message: lastMsg.message,
+              attachment: lastMsg.attachment,
+              timestamp: lastMsg.timestamp,
+            }),
+          );
+        } else {
+          dispatch(clearChatPreviewForUser(String(receiver._id)));
+        }
       } catch (error) {
         console.error(
           error.response?.data?.message || "Failed to load messages",
@@ -283,6 +300,14 @@ const ChatSection = () => {
       };
 
       setStoreMessage((prev) => [...prev, outgoingMessage]);
+      dispatch(
+        updateChatPreview({
+          senderId: String(receiver._id),
+          message: outgoingMessage.message,
+          attachment: outgoingMessage.attachment,
+          timestamp: outgoingMessage.timestamp,
+        }),
+      );
       socketRef.current?.emit("sendMessage", outgoingMessage);
 
       setNewMessage("");

@@ -1,10 +1,15 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
 import { Check, Clock3, UserRound, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { base_url } from "../utils/constants.js";
+import { getSocket } from "../utils/socketClient.js";
+import { upsertConnection } from "../utils/connectionSlice.js";
+import { updateUserConnectionStatus } from "../utils/allUsersSlice.js";
 
 const PendingConnection = () => {
+  const dispatch = useDispatch();
   const [connections, setConnections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState(null);
@@ -26,13 +31,23 @@ const PendingConnection = () => {
     };
 
     fetchConnections();
+
+    const socket = getSocket();
+    if (!socket) return;
+    socket.on("connection:requestReceived", fetchConnections);
+    return () => {
+      socket.off("connection:requestReceived", fetchConnections);
+    };
   }, []);
 
   const handleClick = async (status, requestId) => {
     setProcessingId(requestId);
+    const currentReq = connections.find(
+      (c) => (c._id || c.id) === requestId,
+    );
 
     try {
-      await axios.post(
+      const { data } = await axios.post(
         `${base_url}/request/review/${status}/${requestId}`,
         {},
         { withCredentials: true },
@@ -45,6 +60,16 @@ const PendingConnection = () => {
       );
 
       if (status === "accepted") {
+        const acceptedUser = data?.acceptedUser || currentReq?.senderId;
+        if (acceptedUser?._id) {
+          dispatch(upsertConnection(acceptedUser));
+          dispatch(
+            updateUserConnectionStatus({
+              userId: acceptedUser._id,
+              status: "accepted",
+            }),
+          );
+        }
         toast.success("Connection request accepted!");
       } else {
         toast.success("Connection request declined");

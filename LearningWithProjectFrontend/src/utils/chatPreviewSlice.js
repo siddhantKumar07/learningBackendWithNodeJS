@@ -13,8 +13,16 @@ const chatPreviewSlice = createSlice({
         timestamp,
       };
     },
+    clearChatPreviewForUser: (state, action) => {
+      delete state[String(action.payload)];
+    },
+    clearChatPreview: () => ({}),
   },
 });
 
-export const { updateChatPreview } = chatPreviewSlice.actions;
+export const {
+  updateChatPreview,
+  clearChatPreviewForUser,
+  clearChatPreview,
+} = chatPreviewSlice.actions;
 export default chatPreviewSlice.reducer;
