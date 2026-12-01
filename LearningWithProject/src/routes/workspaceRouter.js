@@ -346,6 +346,23 @@ workspaceRouter.post(
         validAssignee = assignedTo;
       }
 
+      // Guard against accidental double-submission creating duplicate tasks within 5 seconds
+      const recentCutoff = new Date(Date.now() - 5000);
+      const duplicateTask = await ProjectTask.findOne({
+        project: project._id,
+        title: title.trim(),
+        assignedBy: req.user._id,
+        assignedTo: validAssignee || null,
+        createdAt: { $gte: recentCutoff },
+      }).populate([
+        { path: "assignedTo", select: "firstName lastName photoUrl skills" },
+        { path: "assignedBy", select: "firstName lastName photoUrl" },
+      ]);
+
+      if (duplicateTask) {
+        return res.status(200).json({ message: "Task created successfully", task: duplicateTask });
+      }
+
       const task = await ProjectTask.create({
         project: project._id,
         title: title.trim(),

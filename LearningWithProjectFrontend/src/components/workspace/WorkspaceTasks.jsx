@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useOutletContext, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import axios from "axios";
@@ -59,6 +59,8 @@ const WorkspaceTasks = () => {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [newCommentText, setNewCommentText] = useState("");
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const isCreatingRef = useRef(false);
 
   // Create task form state
   const [createForm, setCreateForm] = useState({
@@ -130,8 +132,9 @@ const WorkspaceTasks = () => {
     if (!socket || !project._id) return;
 
     const handleTaskCreated = (newTask) => {
+      if (!newTask?._id) return;
       setTasks((prev) => {
-        if (prev.some((t) => t._id === newTask._id)) return prev;
+        if (prev.some((t) => String(t._id) === String(newTask._id))) return prev;
         return [newTask, ...prev];
       });
       refreshOverview && refreshOverview();
@@ -239,11 +242,14 @@ const WorkspaceTasks = () => {
   // Create Task Submit
   const handleCreateTask = async (e) => {
     e.preventDefault();
+    if (isCreatingRef.current) return;
     if (!createForm.title.trim()) {
       toast.error("Please enter a task title");
       return;
     }
 
+    isCreatingRef.current = true;
+    setIsCreating(true);
     try {
       const payload = {
         title: createForm.title.trim(),
@@ -255,11 +261,19 @@ const WorkspaceTasks = () => {
         tags: createForm.tags,
       };
 
-      await axios.post(
+      const { data } = await axios.post(
         `${base_url}/workspace/${project._id}/tasks`,
         payload,
         { withCredentials: true }
       );
+
+      if (data?.task?._id) {
+        setTasks((prev) => {
+          if (prev.some((t) => String(t._id) === String(data.task._id))) return prev;
+          return [data.task, ...prev];
+        });
+      }
+      refreshOverview && refreshOverview();
 
       toast.success("Task created successfully!");
       setShowCreateModal(false);
@@ -273,9 +287,11 @@ const WorkspaceTasks = () => {
         tagInput: "",
         tags: [],
       });
-      fetchTasks();
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to create task");
+    } finally {
+      isCreatingRef.current = false;
+      setIsCreating(false);
     }
   };
 
@@ -788,9 +804,10 @@ const WorkspaceTasks = () => {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0]"
+                  disabled={isCreating}
+                  className="rounded-lg bg-[#4F6BED] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#405BD0] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Create Task
+                  {isCreating ? "Creating..." : "Create Task"}
                 </button>
               </div>
             </form>

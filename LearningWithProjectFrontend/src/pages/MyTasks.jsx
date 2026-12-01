@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { base_url } from "../utils/constants";
+import { getSocket } from "../utils/socketClient";
 import ProjectStatusBadge from "../components/projects/ProjectStatusBadge";
 
 const PRIORITY_BADGES = {
@@ -45,7 +46,16 @@ const MyTasks = () => {
         const { data } = await axios.get(`${base_url}/tasks/my`, {
           withCredentials: true,
         });
-        setTasks(data.tasks || []);
+        const uniqueTasks = [];
+        const seen = new Set();
+        (data.tasks || []).forEach((t) => {
+          const id = String(t._id);
+          if (!seen.has(id)) {
+            seen.add(id);
+            uniqueTasks.push(t);
+          }
+        });
+        setTasks(uniqueTasks);
       } catch (err) {
         toast.error(err.response?.data?.message || "Failed to load your tasks");
       } finally {
@@ -54,6 +64,58 @@ const MyTasks = () => {
     };
 
     fetchMyTasks();
+
+    const socket = getSocket();
+    if (!socket) return;
+
+    const handleTaskAssigned = (data) => {
+      const incoming = data?.task;
+      if (!incoming?._id) {
+        fetchMyTasks();
+        return;
+      }
+      setTasks((prev) => {
+        if (prev.some((t) => String(t._id) === String(incoming._id))) return prev;
+        return [
+          {
+            ...incoming,
+            project: incoming.project?._id
+              ? incoming.project
+              : { _id: incoming.project, title: data.projectTitle || "Project Workspace" },
+          },
+          ...prev,
+        ];
+      });
+    };
+
+    const handleTaskUpdated = (updatedTask) => {
+      if (!updatedTask?._id) return;
+      setTasks((prev) =>
+        prev.map((t) => (String(t._id) === String(updatedTask._id) ? { ...t, ...updatedTask } : t))
+      );
+    };
+
+    const handleTaskStatusUpdated = ({ taskId, status }) => {
+      setTasks((prev) =>
+        prev.map((t) => (String(t._id) === String(taskId) ? { ...t, status } : t))
+      );
+    };
+
+    const handleTaskDeleted = ({ taskId }) => {
+      setTasks((prev) => prev.filter((t) => String(t._id) !== String(taskId)));
+    };
+
+    socket.on("task:assigned", handleTaskAssigned);
+    socket.on("task:updated", handleTaskUpdated);
+    socket.on("task:status:updated", handleTaskStatusUpdated);
+    socket.on("task:deleted", handleTaskDeleted);
+
+    return () => {
+      socket.off("task:assigned", handleTaskAssigned);
+      socket.off("task:updated", handleTaskUpdated);
+      socket.off("task:status:updated", handleTaskStatusUpdated);
+      socket.off("task:deleted", handleTaskDeleted);
+    };
   }, []);
 
   // Stats calculation
