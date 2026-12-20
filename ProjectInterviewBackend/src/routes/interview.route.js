@@ -1,6 +1,6 @@
 const express = require("express");
 const { authMiddleware } = require("../middleware/authMiddleware");
-const { generateInterviewReportController, getInterviewReportController, getAllInterviewReportsOfLoggedInUserController,generateResumePdfController} = require("../controllers/interviewController");
+const { generateInterviewReportController, getInterviewReportController, getAllInterviewReportsOfLoggedInUserController, deleteInterviewReportController, generateResumePdfController} = require("../controllers/interviewController");
 const multer =require("multer")
 const interviewRouter = express.Router();
 
@@ -34,6 +34,13 @@ interviewRouter.get("/report/:interviewId",authMiddleware,getInterviewReportCont
  */
 
 interviewRouter.get("/",authMiddleware,getAllInterviewReportsOfLoggedInUserController)
+
+/**
+ * @route DELETE /api/interview/report/:interviewId
+ * @description This route is used to delete a previously generated interview report by its ID.
+ * @access private
+ */
+interviewRouter.delete("/report/:interviewId",authMiddleware,deleteInterviewReportController)
 
 /**
  * @route POST /api/interview/resume/pdf/:interviewId

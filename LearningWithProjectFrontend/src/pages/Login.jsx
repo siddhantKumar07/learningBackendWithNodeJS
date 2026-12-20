@@ -6,6 +6,7 @@ import { base_url } from "../utils/constants.js";
 import { useDispatch, useSelector } from "react-redux";
 import { addUser } from "../utils/userSlice.js";
 import { addFeed } from "../utils/feedSlice.js";
+import devCollabLogo from "../assets/devcollab-logo.png";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -114,7 +115,7 @@ const Login = () => {
           <div>
             <div className="mb-8 flex items-center">
               <img
-                src="/devcollab-logo.png"
+                src={devCollabLogo}
                 alt="DevCollab"
                 className="h-8 w-auto object-contain brightness-110"
               />

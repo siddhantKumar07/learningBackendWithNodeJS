@@ -1,6 +1,6 @@
 const blackListToken = require("../model/blackList.model");
 const userModel = require("../model/user.model");
-const registerController = (req,res)=>{
+const registerController = async (req,res)=>{
    try{
      const {username,email,password} = req.body;
 
@@ -16,8 +16,8 @@ const registerController = (req,res)=>{
         httpOnly:true,
      })
 
-    user.save()
-    return res.status(201).json({user:user,message:"User registered successfully"});
+    await user.save()
+    return res.status(201).json({user:{username:user.userName,email:user.email},message:"User registered successfully"});
    }catch(err){
     return res.status(500).json({message:"Internal server error",error:err.message});
    }
@@ -26,16 +26,20 @@ const registerController = (req,res)=>{
 
 // login controller
 const loginController  = async (req,res)=>{
-   const user = req.user;
-   const isMatch = user.comparePassword(req.body.password);
-   if(!isMatch){
-      return res.status(400).json({message:"Invalid credentials"});
+   try{
+      const user = req.user;
+      const isMatch = await user.comparePassword(req.body.password);
+      if(!isMatch){
+         return res.status(400).json({message:"Invalid credentials"});
+      }
+      const token = user.jwtToken();
+      res.cookie("token",token,{
+         httpOnly:true,
+      })
+      return res.status(200).json({user:{username:user.userName,email:user.email},message:"User logged in successfully"});
+   }catch(err){
+      return res.status(500).json({message:"Internal server error",error:err.message});
    }
-   const token = user.jwtToken();
-   res.cookie("token",token,{
-      httpOnly:true,
-   })
-   return res.status(200).json({user:{username:user.userName,email:user.email},message:"User logged in successfully"});
 }
 
 // logout controller

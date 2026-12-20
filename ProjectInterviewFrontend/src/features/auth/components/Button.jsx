@@ -1,13 +1,12 @@
-import React from "react";
-
-const Button = ({name}) => {
+const Button = ({ name, type = "submit", disabled = false }) => {
   return (
-    <div className="mt-6">
+    <div className="mt-4">
       <button
-        className="w-full text-center bg-pink-700 text-white font-bold py-2 cursor-pointer active:scale-90 transition-all duration-150 ease-in rounded-3xl text-2xl"
-        type="submit"
+        className="w-full cursor-pointer rounded-lg bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
+        type={type}
+        disabled={disabled}
       >
-       {name}
+        {name}
       </button>
     </div>
   );

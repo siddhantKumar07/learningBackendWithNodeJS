@@ -7,6 +7,7 @@ import { base_url } from "../utils/constants.js";
 import { addUser } from "../utils/userSlice.js";
 import validator from "validator";
 import SkillInput from "../components/SkillInput.jsx";
+import devCollabLogo from "../assets/devcollab-logo.png";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -124,7 +125,7 @@ const Signup = () => {
           <div>
             <div className="mb-6 flex items-center">
               <img
-                src="/devcollab-logo.png"
+                src={devCollabLogo}
                 alt="DevCollab"
                 className="h-8 w-auto object-contain brightness-110"
               />

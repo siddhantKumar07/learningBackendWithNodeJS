@@ -26,6 +26,7 @@ import { motion as Motion } from "framer-motion";
 import { base_url } from "../utils/constants.js";
 import { addUser } from "../utils/userSlice.js";
 import DevCollabStackSection from "../components/DevCollabStackSection.jsx";
+import devCollabLogo from "../assets/devcollab-logo.png";
 
 const LandingPage = () => {
   const navigate = useNavigate();
@@ -72,7 +73,7 @@ const LandingPage = () => {
             className="flex items-center gap-3 transition-transform active:scale-95 cursor-pointer"
           >
             <img
-              src="/devcollab-logo.png"
+              src={devCollabLogo}
               alt="devCollab"
               className="h-8 md:h-9 w-auto object-contain brightness-110"
             />
@@ -542,7 +543,7 @@ const LandingPage = () => {
             <div className="md:col-span-2">
               <Link to="/" className="inline-block">
                 <img
-                  src="/devcollab-logo.png"
+                  src={devCollabLogo}
                   alt="devCollab"
                   className="h-8 w-auto object-contain brightness-110"
                 />

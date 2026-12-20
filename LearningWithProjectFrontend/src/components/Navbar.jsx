@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { base_url } from "../utils/constants.js";
 import { removeUser } from "../utils/userSlice.js";
+import devCollabLogo from "../assets/devcollab-logo.png";
 import { clearFeed, upsertUserInFeed, updateUserInFeed, removeFeedUser } from "../utils/feedSlice.js";
 import {
   clearAllUsers,
@@ -551,7 +552,7 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
             className="flex items-center transition-transform active:scale-95 cursor-pointer shrink-0"
           >
             <img
-              src="/devcollab-logo.png"
+              src={devCollabLogo}
               alt="DevCollab"
               className="h-5 sm:h-7 md:h-8 w-auto object-contain brightness-110"
             />

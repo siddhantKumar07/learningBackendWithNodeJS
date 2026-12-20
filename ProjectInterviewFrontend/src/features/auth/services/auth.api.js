@@ -1,51 +1,56 @@
-import axios from "axios"
-import { baseUrl } from "../../../utils/constants.js"
+import axios from "axios";
+import { baseUrl } from "../../../utils/constants.js";
 
-export async function RegisterApi({username,email,password}){
-    console.log("RegisterApi called")
-    console.log(username,email,password)
-    try{
-   const response = await axios.post(`${baseUrl}/auth/register`,{
-    username,
-    email,
-    password
-   },
-   {withCredentials:true})
-   console.log(response?.data?.message)
-   return response?.data
-    }catch(err){
-console.log(err?.response?.data || err.message)
-    }
+const authClient = axios.create({
+  baseURL: baseUrl,
+  withCredentials: true,
+});
+
+export async function RegisterApi({ username, email, password }) {
+  try {
+    const response = await authClient.post("/auth/register", {
+      username,
+      email,
+      password,
+    });
+    return response?.data;
+  } catch (err) {
+    const message =
+      err?.response?.data?.message || err?.message || "Registration failed";
+    throw new Error(message, { cause: err });
+  }
 }
 
-export async function LoginApi({email,password}){
-    try{
-const response = await axios.post(`${baseUrl}/auth/login`,{
-    email,
-    password
-   },
-   {withCredentials:true})
-   console.log(response?.data?.message)
-   return response?.data
-    }catch(err){
-  console.log(err?.response?.data || err.message)
-  throw err
-    }
+export async function LoginApi({ email, password }) {
+  try {
+    const response = await authClient.post("/auth/login", {
+      email,
+      password,
+    });
+    return response?.data;
+  } catch (err) {
+    const message =
+      err?.response?.data?.message || err?.message || "Login failed";
+    throw new Error(message, { cause: err });
+  }
 }
-export async function LogoutApi(){
-    try{
-   const response = await axios.get(`${baseUrl}/auth/logout`,{withCredentials:true});
-   return response?.data
-    }catch(error){
-        console.log(error?.data?.message||error.message);
-    }
+
+export async function LogoutApi() {
+  try {
+    const response = await authClient.get("/auth/logout");
+    return response?.data;
+  } catch (err) {
+    const message =
+      err?.response?.data?.message || err?.message || "Logout failed";
+    throw new Error(message, { cause: err });
+  }
 }
-// for to handle the profle api which is baseUrl/profile to get the data
-export async function GetProfile(){
-    try{
- const response = await axios.get(`${baseUrl}/auth/profile`,{withCredentials:true})
-      return response?.data
-    }catch(error){
-        console.log(error.message ||error?.data.message);
-    }
+
+export async function GetProfile() {
+  try {
+    const response = await authClient.get("/auth/profile");
+    return response?.data;
+  } catch {
+    return null;
+  }
 }
