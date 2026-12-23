@@ -1,58 +1,18 @@
-import React, { useEffect } from "react";
-import axios from "axios";
+import React from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { MessageCircle, ArrowLeft, LayoutDashboard } from "lucide-react";
-import Navbar from "../components/Navbar.jsx";
+import { MessageCircle, LayoutDashboard } from "lucide-react";
 import Chatlist from "../components/Chatlist.jsx";
-import { addUser, removeUser } from "../utils/userSlice.js";
-import { base_url } from "../utils/constants.js";
-import { startPresence } from "../utils/socketClient.js";
 
 const Chat = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const user = useSelector((store) => store.user);
 
   // If path is /chat/:id, activeChatId exists
   const activeChatId = location.pathname.split("/")[2];
 
-  useEffect(() => {
-    // If user is already loaded in Redux, skip calling /profile/view!
-    if (user?._id) {
-      startPresence(user._id);
-      return;
-    }
-
-    const fetchProfile = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const response = await axios.get(`${base_url}/profile/view`, {
-          withCredentials: true,
-          headers,
-        });
-
-        dispatch(addUser(response.data.user));
-        if (response.data.user?._id) {
-          startPresence(response.data.user._id);
-        }
-      } catch (error) {
-        dispatch(removeUser());
-        navigate("/login", { replace: true });
-      }
-    };
-
-    fetchProfile();
-  }, [dispatch, navigate, user?._id]);
-
   return (
-    <div className="flex h-dvh w-full flex-col overflow-hidden bg-[#000000] font-body selection:bg-[#E8602E]/30 selection:text-white">
-      <Navbar />
-
-      <main className="flex min-h-0 w-full flex-1 overflow-hidden text-[#F1F4F9]">
-        <section className="flex h-full w-full min-w-0 overflow-hidden">
+    <div className="flex h-full min-h-0 w-full overflow-hidden bg-[#000000] text-[#F1F4F9] font-body selection:bg-[#E8602E]/30 selection:text-white">
+      <section className="flex h-full w-full min-w-0 overflow-hidden">
           {/* Chat List Sidebar: On mobile, hidden when an active chat conversation is open */}
           <aside
             className={`h-full flex-col border-r border-[#222634] bg-[#0A0C11] ${
@@ -103,7 +63,6 @@ const Chat = () => {
             </div>
           </section>
         </section>
-      </main>
     </div>
   );
 };
