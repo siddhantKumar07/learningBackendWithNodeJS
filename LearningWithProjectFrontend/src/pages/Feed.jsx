@@ -56,6 +56,9 @@ const Feed = () => {
       if (status === "interested") {
         toast.success(`Connection request sent to ${user.firstName || "developer"}`);
       }
+      if(status === "ignored") {
+        toast.success(`You have ignored ${user.firstName || "developer"}`);
+      }
     } catch (error) {
       console.error(error.response?.data?.message);
       toast.error(error.response?.data?.message || "Failed to send request");

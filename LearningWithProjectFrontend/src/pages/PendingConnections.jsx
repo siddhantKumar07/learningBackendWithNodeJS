@@ -24,7 +24,7 @@ const PendingConnection = () => {
         setConnections(response.data.allPendingRequest || []);
       } catch (error) {
         console.error(error.response?.data?.message);
-        toast.error("Failed to load pending requests");
+        // toast.error("No pending requests");
       } finally {
         setLoading(false);
       }
