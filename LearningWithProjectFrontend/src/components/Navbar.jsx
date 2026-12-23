@@ -21,6 +21,7 @@ import {
 import { base_url } from "../utils/constants.js";
 import { removeUser } from "../utils/userSlice.js";
 import devCollabLogo from "../assets/devcollab-logo.png";
+import UserProfileModal from "./UserProfileModal.jsx";
 import { clearFeed, upsertUserInFeed, updateUserInFeed, removeFeedUser } from "../utils/feedSlice.js";
 import {
   clearAllUsers,
@@ -117,6 +118,7 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
   const [notifOpen, setNotifOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedUserId, setSelectedUserId] = useState(null);
   const [requestingUserId, setRequestingUserId] = useState(null);
   const allUsers = useSelector((store) => store.allUsers);
   const unread = useSelector((store) => store.unread || {});
@@ -499,6 +501,20 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
       .slice(0, 8);
   }, [allUsers, searchTerm]);
 
+  const selectedUser = useMemo(() => {
+    if (!selectedUserId) return null;
+    return (
+      allUsers.find((user) => String(user._id) === String(selectedUserId)) ||
+      null
+    );
+  }, [allUsers, selectedUserId]);
+
+  const handleOpenUserProfile = (user) => {
+    if (!user?._id) return;
+    setSelectedUserId(user._id);
+    setSearchOpen(false);
+  };
+
   const sendConnectionRequest = async (userId) => {
     setRequestingUserId(userId);
 
@@ -638,14 +654,21 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
                           key={user._id}
                           className="flex items-center gap-3 rounded-xl p-2 hover:bg-[#151821] transition-colors duration-150"
                         >
-                          <img
-                            src={user.photoUrl}
-                            alt=""
-                            className="h-8 w-8 rounded-full object-cover ring-1 ring-[#222634]"
-                          />
-                          <span className="min-w-0 flex-1 truncate text-xs font-semibold capitalize text-[#F1F4F9]">
-                            {user.firstName} {user.lastName}
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenUserProfile(user)}
+                            aria-label={`View ${`${user.firstName || ""} ${user.lastName || ""}`.trim()}'s profile`}
+                            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left focus:outline-none"
+                          >
+                            <img
+                              src={user.photoUrl}
+                              alt=""
+                              className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-[#222634]"
+                            />
+                            <span className="min-w-0 flex-1 truncate text-xs font-semibold capitalize text-[#F1F4F9]">
+                              {user.firstName} {user.lastName}
+                            </span>
+                          </button>
                           {user.connectionStatus === "accepted" ? (
                             <button
                               type="button"
@@ -904,6 +927,11 @@ const Navbar = ({ onToggleMobileMenu, isMobileMenuOpen }) => {
           </div>
         </div>
       </div>
+
+      <UserProfileModal
+        user={selectedUser}
+        onClose={() => setSelectedUserId(null)}
+      />
     </header>
   );
 };
